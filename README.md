@@ -1,30 +1,33 @@
-# ERPNext Fiscal
+<h1 align="center">
+  <img src="docs/assets/brand/wordmark.svg" alt="Brazil Compliance DF-e — Documentos fiscais no ERPNext" width="600">
+</h1>
 
-Ciclo de vida dos documentos fiscais brasileiros no ERPNext: emissão, recebimento, eventos e armazenamento.
+<p align="center">
+  <a href="https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/actions/workflows/ci.yml"><img src="https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI da branch main"></a>
+  <img src="https://img.shields.io/badge/ERPNext-v16-3B82F6" alt="ERPNext v16">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-10B981" alt="Licença Apache 2.0"></a>
+</p>
+
+O **Brazil Compliance DF-e** cuida dos documentos fiscais eletrônicos brasileiros no ERPNext. Ele completa o [Brazil Compliance](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance), que prepara os cadastros e os impostos.
+
+[Roadmap](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/roadmap/) · [Documentação](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/) · [Contribuir](CONTRIBUTING.md)
 
 ## Status
 
-Desenvolvimento não iniciado. O repositório não contém código.
+**Em desenvolvimento, sem versão publicada. O app não emite nem recebe documentos fiscais.** O repositório contém a base do app: instalação, provisionamento, testes, CI e documentação. O [roadmap](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/roadmap/) lista o que será entregue.
+
+## Instalação para desenvolvimento
+
+Use um Bench com **Frappe v16**, **ERPNext v16**, **Python 3.14** e **MariaDB**, e um site de teste. Os comandos e as versões estão no [guia de contribuição](CONTRIBUTING.md#ambiente-de-desenvolvimento) e na [compatibilidade](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/compatibility/).
 
 ## Escopo
 
-| Pertence a este app | Não pertence a este app |
-|---|---|
-| Documentos fiscais emitidos e recebidos (NF-e, NFC-e, NFS-e) | Cadastros e validações brasileiras ([erpnext-brazil](https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil)) |
-| Eventos: cancelamento, carta de correção | Cálculo de tributos |
-| Manifestação do destinatário | Integrações com Helpdesk |
-| Conciliação de documentos recebidos com compras | Regras específicas de um cliente |
-| Importação de XML | |
-| Armazenamento de XML e PDF | |
-| Integração com provedores fiscais | |
-| Monitoramento, falhas e reprocessamento | |
+O app cobre emissão, recebimento, eventos e guarda de documentos fiscais. Cadastros, validações e cálculo de tributos ficam no Brazil Compliance. [Escopo completo](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/#escopo)
 
-## Princípios
+## Mantenedor e créditos
 
-- Depende do erpnext-brazil para os dados cadastrais e fiscais.
-- Cada provedor fiscal fica isolado em um adaptador. As regras de negócio e os DocTypes não dependem do formato de nenhum provedor.
-- Um provedor simulado permite desenvolver e testar sem um provedor real.
+**Mantenedor principal:** [Guilherme Garcia (@GUILHERME-GARCIATECH)](https://github.com/GUILHERME-GARCIATECH).
 
-## Licença
+[Organização](https://github.com/DEV-ASSESSORIA-TECH) · [Contribuidores](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/graphs/contributors)
 
-Software proprietário. Todos os direitos reservados a ASSESSORIA TECNOLOGIA E GESTÃO.
+[Política de segurança](SECURITY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Licença Apache 2.0](LICENSE)

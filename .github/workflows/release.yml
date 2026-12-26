@@ -1,0 +1,123 @@
+name: Release
+
+# Release PR, tag and GitHub Release only. Frappe apps install from Git tags; nothing is published to PyPI.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require release App configuration
+        env:
+          APP_ID: ${{ vars.RELEASE_APP_ID }}
+          APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          test -n "$APP_ID" || { echo "::error::Configure RELEASE_APP_ID"; exit 1; }
+          test -n "$APP_KEY" || { echo "::error::Configure RELEASE_APP_PRIVATE_KEY"; exit 1; }
+      # An App token, unlike GITHUB_TOKEN, lets the release PR trigger CI.
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+      # The tag goes on the merge commit of the release PR, so that exact commit must have passed CI. Without
+      # it, release-please only updates the release PR.
+      - name: Require CI on the commit to release
+        id: candidate
+        env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "validated=false" >> "$GITHUB_OUTPUT"
+          sha=$(GH_TOKEN=$APP_TOKEN gh api \
+            "repos/$GITHUB_REPOSITORY/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100" \
+            --jq '[.[] | select(.merged_at and any(.labels[]; .name == "autorelease: pending"))][0].merge_commit_sha // ""')
+          if [ -z "$sha" ]; then echo "No release to publish"; exit 0; fi
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$sha&status=success&per_page=100" \
+            --jq '[.workflow_runs[] | select(.head_branch == "main" and (.event == "push" or .event == "workflow_dispatch"))] | length')
+          if [ "$runs" -gt 0 ]; then
+            echo "validated=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::CI has not passed on $sha: the release waits for its run"
+          fi
+      - id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          token: ${{ steps.app.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          target-branch: main
+          skip-github-release: ${{ steps.candidate.outputs.validated != 'true' }}
+      # The latest release when none was created now: a run that stopped halfway is completed by the next one.
+      - name: Find the release to complete
+        id: tag
+        env:
+          CREATED: ${{ steps.release.outputs.tag_name }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          tag=$CREATED
+          if [ -z "$tag" ]; then
+            tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '[.[] | select(.draft | not)][0].tag_name // ""')
+          fi
+          echo "name=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.tag.outputs.name != ''
+        with:
+          ref: ${{ steps.tag.outputs.name }}
+          persist-credentials: false
+      - name: Use the changelog section as the release text
+        if: steps.tag.outputs.name != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ steps.tag.outputs.name }}
+        run: |
+          # The last line of the notes: a text already in place, even if edited by hand, is kept.
+          body=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.body // ""')
+          if grep -qF '[Lista técnica de mudanças]' <<< "$body"; then exit 0; fi
+          python3 -m scripts.release_notes "$TAG" > "$RUNNER_TEMP/notes.md"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/notes.md"
+      # The tag stays on the merge commit; this commit on main only dates the section and republishes the site.
+      # It is a "chore" because release-please opens a new release for "docs" commits.
+      - name: Date the changelog section with the day of the merge
+        if: steps.tag.outputs.name != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ steps.tag.outputs.name }}
+          TZ: America/Sao_Paulo
+        run: |
+          date=$(git log -1 --format=%cd --date=format-local:%d/%m/%Y)
+          url="repos/$GITHUB_REPOSITORY/contents/docs/changelog.md"
+          gh api "$url?ref=main" > "$RUNNER_TEMP/file.json"
+          jq -r .content "$RUNNER_TEMP/file.json" | base64 -d > docs/changelog.md
+          cp docs/changelog.md "$RUNNER_TEMP/before.md"
+          python3 -m scripts.release_notes --date "$TAG" "$date"
+          if cmp -s docs/changelog.md "$RUNNER_TEMP/before.md"; then exit 0; fi
+          jq -n --rawfile text docs/changelog.md --arg sha "$(jq -r .sha "$RUNNER_TEMP/file.json")" \
+            --arg message "chore(changelog): date the ${TAG#v} release" \
+            '{message: $message, branch: "main", sha: $sha, content: ($text | @base64)}' |
+            gh api -X PUT "$url" --input - --jq .commit.html_url

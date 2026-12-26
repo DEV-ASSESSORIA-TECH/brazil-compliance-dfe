@@ -1,0 +1,46 @@
+# Arquitetura
+
+O app é instalado sobre o ERPNext e o [Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/), que fornece os cadastros, as classificações e os impostos.
+
+```mermaid
+flowchart LR
+  subgraph fiscal["brazil_compliance_dfe"]
+    hooks["hooks.py"]
+    provisioning["provisioning.py"]
+    manifests["manifests/*.json"]
+  end
+  brazil["erpnext_brazil<br/>cadastros e impostos"]
+  erpnext["erpnext"]
+  fp["frappe-provisioning<br/>(dependência Python)"]
+  site[("Site")]
+
+  fiscal -- "required_apps" --> brazil
+  brazil --> erpnext
+  hooks -- "after_install, after_migrate" --> provisioning
+  manifests --> provisioning
+  provisioning --> fp
+  fp -- "APIs nativas" --> site
+```
+
+## Componentes
+
+| Arquivo                                 | Responsabilidade                                                                           | Documentação                       |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------- |
+| `brazil_compliance_dfe/hooks.py`        | Declara os apps exigidos, os hooks de instalação e migração e `provisioning_manifests`.    | —                                  |
+| `brazil_compliance_dfe/provisioning.py` | Aplica os manifestos do app, com lock, commit e rollback.                                  | [Provisionamento](provisioning.md) |
+| `brazil_compliance_dfe/manifests/`      | Declara os campos que o app acrescenta a DocTypes do ERPNext. Nenhum campo está declarado. | [Provisionamento](provisioning.md) |
+| `brazil_compliance_dfe/brazil_dfe/`     | Módulo Frappe do app, para os seus DocTypes.                                               | —                                  |
+| `brazil_compliance_dfe/locale/pt_BR.po` | Traduz os textos do app.                                                                   | —                                  |
+| `brazil_compliance_dfe/patches.txt`     | Migrações de dados, rodadas no `bench migrate`.                                            | —                                  |
+
+## Princípios
+
+- **O Brazil Compliance é a fonte dos dados.** Cadastros, códigos e impostos são lidos dele, pelas [funções e campos documentados](https://dev-assessoria-tech.github.io/brazil-compliance/integrations/). O que faltar é acrescentado lá, não aqui. Ele nunca depende deste app.
+- **Provedor isolado.** Cada provedor fica num adaptador. Regras de negócio e DocTypes não conhecem o formato de nenhum provedor.
+- **Nunca emitir duas vezes.** Um envio sem resposta é consultado antes de qualquer reenvio.
+- **Ambiente de testes por padrão.** Produção é uma decisão explícita, por empresa.
+- **Testes sem rede.** Os testes usam um provedor simulado e certificados gerados na hora, nunca reais.
+- **Segredos cifrados.** Certificado e senha não aparecem em anexos, logs, respostas da API nem arquivos temporários.
+- **Nativo primeiro e servidor primeiro.** Antes de criar algo, procure no Frappe, no ERPNext e no Brazil Compliance. As regras rodam em Python.
+
+As convenções de código, testes e commits estão no [guia de contribuição](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/blob/main/CONTRIBUTING.md).

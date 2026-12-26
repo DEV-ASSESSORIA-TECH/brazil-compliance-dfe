@@ -1,0 +1,307 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly run against the heads of version-16 and of brazil-compliance instead of the pinned versions.
+    - cron: '41 7 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new commit replaces the run of a pull request. Every run on main has its own group: GitHub would
+  # cancel a run that waits in a shared group, and its commit would never be validated.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Validation plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      linters: ${{ steps.plan.outputs.linters }}
+      scripts: ${{ steps.plan.outputs.scripts }}
+      package: ${{ steps.plan.outputs.package }}
+      docs: ${{ steps.plan.outputs.docs }}
+      server: ${{ steps.plan.outputs.server }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      # Not the previous commit: a failed or cancelled run would leave its changes without validation.
+      - name: Find the last commit validated on main
+        id: validated
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=100" \
+            --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")][0].head_sha // ""')
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Select the jobs affected by the change
+        id: plan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || steps.validated.outputs.sha }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: python -m scripts.ci_plan
+      # Here because it is the only job that runs on the release pull request.
+      - name: Require the changelog section of the version
+        run: python -m scripts.release_notes --check
+
+  linters:
+    name: Linters
+    needs: changes
+    if: needs.changes.outputs.linters == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements/ci.txt
+      - run: pre-commit run --all-files --show-diff-on-failure
+
+  scripts:
+    name: Repository scripts
+    needs: changes
+    if: needs.changes.outputs.scripts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements/ci.txt
+      - run: python -m unittest discover -s tests
+
+  package:
+    name: Package
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements/ci.txt
+      - run: python -m build
+      - run: python scripts/check_package.py
+
+  docs:
+    name: Documentation
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements/docs.txt
+      - run: python -m unittest discover -s tests/docs
+      - run: python -m scripts.check_docs
+      - run: zensical build --clean --strict
+      - name: Upload the site for publication
+        if: github.ref == 'refs/heads/main' && contains(fromJSON('["push", "workflow_dispatch"]'), github.event_name)
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: site
+
+  publish_docs:
+    name: Publish documentation
+    # Independent of the server tests: documentation reaches the site as soon as it is valid.
+    # Skipped with the Documentation job when the documentation did not change.
+    needs: docs
+    if: github.ref == 'refs/heads/main' && contains(fromJSON('["push", "workflow_dispatch"]'), github.event_name)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Skip superseded documentation
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
+            fetch --quiet origin main
+          # Commits that do not change the site do not build it: this run still has to publish.
+          if git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- docs zensical.toml requirements/docs.txt; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main has newer documentation; its own run publishes it"
+          fi
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: steps.current.outputs.publish == 'true'
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        if: steps.current.outputs.publish == 'true'
+        id: deploy
+      - name: Verify published pages and assets
+        if: steps.current.outputs.publish == 'true'
+        env:
+          SITE_URL: ${{ steps.deploy.outputs.page_url }}
+        run: python3 scripts/check_site.py "$SITE_URL" --retry 6
+
+  server:
+    name: Server / ${{ matrix.mode }}
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # embedded: frappe_provisioning only as a Python dependency.
+        # app: frappe_provisioning also installed as the coordinating app, at a version in the pyproject range.
+        mode: [embedded, app]
+    # Official Docker images through the AWS Public ECR mirror: Docker Hub limits anonymous pulls from runners.
+    services:
+      redis-cache:
+        image: public.ecr.aws/docker/library/redis:7.4-alpine
+        ports: ['13000:6379']
+      redis-queue:
+        image: public.ecr.aws/docker/library/redis:7.4-alpine
+        ports: ['11000:6379']
+      mariadb:
+        image: public.ecr.aws/docker/library/mariadb:11.8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mariadb-admin ping"
+          --health-interval=5s --health-timeout=2s --health-retries=12
+    env:
+      CI: 'Yes'
+      TYPE: server
+      MODE: ${{ matrix.mode }}
+      FRAPPE_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.66.0' }}
+      ERPNEXT_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.63.0' }}
+      BRAZIL_COMPLIANCE_REF: ${{ github.event_name == 'schedule' && 'main' || 'v0.11.0' }}
+      PROVISIONING_APP_REF: v0.6.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Install system tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client libmariadb-dev pkg-config cron
+          npm install --global yarn@1.22.22
+          python -m pip install -r requirements/server.txt
+      - name: Configure disposable database client
+        run: |
+          cat > "$HOME/.my.cnf" <<'EOF'
+          [client]
+          skip-ssl
+          EOF
+      - name: Initialize disposable bench
+        run: |
+          bench init --skip-redis-config-generation --skip-assets --frappe-branch "$FRAPPE_REF" --python "$(which python)" ~/frappe-bench
+          git -C ~/frappe-bench/apps/frappe rev-parse HEAD
+      - name: Install apps on a disposable site
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench get-app --skip-assets --branch "$ERPNEXT_REF" https://github.com/frappe/erpnext
+          bench get-app --skip-assets --branch "$BRAZIL_COMPLIANCE_REF" https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance
+          if [ "$MODE" = app ]; then
+            bench get-app --skip-assets --branch "$PROVISIONING_APP_REF" https://github.com/DEV-ASSESSORIA-TECH/frappe-provisioning
+          fi
+          bench get-app --skip-assets brazil_compliance_dfe "$GITHUB_WORKSPACE"
+          bench setup requirements --dev
+          env/bin/pip check
+          bench new-site --db-root-password root --admin-password admin test_site
+          bench --site test_site install-app erpnext
+          if [ "$MODE" = app ]; then
+            bench --site test_site install-app frappe_provisioning
+          fi
+          # Also installs erpnext_brazil, from required_apps.
+          bench --site test_site install-app brazil_compliance_dfe
+          bench --site test_site migrate
+      - name: Check the provisioning mode
+        working-directory: /home/runner/frappe-bench
+        run: |
+          installed=$(bench --site test_site list-apps)
+          echo "$installed"
+          if [ "$MODE" = embedded ]; then
+            ! grep -q frappe_provisioning <<< "$installed"
+          else
+            grep -q frappe_provisioning <<< "$installed"
+            # The coordinating app reads the manifests of both apps and finds the site converged.
+            bench --site test_site provisioning plan --format json > "$RUNNER_TEMP/plan.json"
+            python -c "import json, sys; s = json.load(open(sys.argv[1]))['summary']; print(s); sys.exit(s['create'] + s['update'] + s['violation'])" "$RUNNER_TEMP/plan.json"
+          fi
+      - name: Run tests
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site test_site set-config allow_tests true
+          bench --site test_site run-tests --app brazil_compliance_dfe --test-category all --junit-xml-output "$PWD/logs/brazil-compliance-dfe-tests.xml"
+          python "$GITHUB_WORKSPACE/scripts/check_test_results.py" "$PWD/logs/brazil-compliance-dfe-tests.xml"
+      - name: Preserve failure logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-logs-${{ matrix.mode }}
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            /home/runner/frappe-bench/logs/
+            /home/runner/frappe-bench/sites/test_site/logs/
+
+  required:
+    name: Required checks
+    if: always()
+    needs: [changes, linters, scripts, package, docs, server]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require planned jobs to succeed and the others to be skipped
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: python3 -m scripts.ci_plan --check-results
