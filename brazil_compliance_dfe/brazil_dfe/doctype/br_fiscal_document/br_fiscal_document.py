@@ -1,0 +1,259 @@
+"""Fiscal document issued or received by a company, in no provider's format."""
+
+import re
+
+import frappe
+from brazil_compliance.legal_name import get_legal_name
+from frappe import _
+from frappe.core.doctype.version.version import get_diff
+from frappe.model.document import Document
+from frappe.utils import flt, now_datetime, strip_html
+
+# Where each status can go. A rejected document is corrected and sent again as the same document.
+TRANSITIONS = {
+	"Draft": ("Pending",),
+	"Pending": ("Authorized", "Rejected"),
+	"Rejected": ("Pending",),
+	"Authorized": ("Cancelled", "Replaced"),
+	"Cancelled": (),
+	"Replaced": (),
+}
+# Statuses in which the content can change: nothing is valid, or waiting for an answer, at the provider.
+EDITABLE = ("Draft", "Rejected")
+# Statuses that release the invoice for another document.
+CLOSED = ("Cancelled", "Replaced")
+
+# Fields that only `set_status` changes.
+STATUS_FIELDS = {"status", "access_key", "authorized_at", "events"}
+
+# Formats of the official schemas of the NFS-e 1.02, with room for the alphanumeric CNPJ.
+NFE_KEY = re.compile(r"[0-9]{6}[0-9A-Z]{14}[0-9]{24}")
+ACCESS_KEYS = {
+	"NFS-e": re.compile(r"[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]"),
+	"NF-e": NFE_KEY,
+	"NFC-e": NFE_KEY,
+}
+
+
+class BRFiscalDocument(Document):
+	def set_status(
+		self,
+		status: str,
+		*,
+		code: str | None = None,
+		message: str | None = None,
+		access_key: str | None = None,
+		authorized_at=None,
+	) -> None:
+		"""Move the document to `status`, record the event and save. The only way to change the status.
+
+		`save` locks the row and refuses a copy older than the database: of two simultaneous calls,
+		only one succeeds."""
+		if status not in TRANSITIONS[self.status]:
+			frappe.throw(
+				_("A document with status {0} cannot change to {1}").format(
+					frappe.bold(_(self.status)), frappe.bold(_(status))
+				),
+				title=_("Invalid Status"),
+			)
+		self.status = status
+		if status == "Authorized":
+			self.access_key = access_key
+			self.authorized_at = authorized_at or now_datetime()
+		self.add_event("Sent" if status == "Pending" else status, code, message)
+		self.flags.changing_status = True
+		try:
+			self.save()
+		finally:
+			self.flags.changing_status = False
+
+	def add_event(self, event: str, code: str | None = None, message: str | None = None) -> None:
+		self.append(
+			"events",
+			{
+				"event": event,
+				"event_time": now_datetime(),
+				"user": frappe.session.user,
+				"code": code,
+				"message": message,
+			},
+		)
+
+	def validate(self):
+		before = self.get_doc_before_save()
+		if before:
+			self.validate_changes(before)
+		else:
+			self.set_initial_status()
+		if not before or before.status in EDITABLE:
+			self.set_content(before)
+		self.validate_access_key()
+
+	def validate_changes(self, before) -> None:
+		"""Refuse changes to the status outside `set_status`, and to the content after the document is sent."""
+		diff = get_diff(before, self)
+		if not diff:
+			return
+		changed = {row[0] for row in (*diff.changed, *diff.added, *diff.removed, *diff.row_changed)}
+		if changed & STATUS_FIELDS and not self.flags.changing_status:
+			frappe.throw(_("The status is not changed by hand"), title=_("Invalid Status"))
+		if before.status not in EDITABLE and changed - STATUS_FIELDS:
+			frappe.throw(
+				_("A document with status {0} cannot be changed").format(frappe.bold(_(before.status))),
+				title=_("Document Already Sent"),
+			)
+
+	def set_initial_status(self) -> None:
+		if self.status not in (None, "", "Draft") or self.events:
+			frappe.throw(_("The status is not changed by hand"), title=_("Invalid Status"))
+		if self.direction == "Received":
+			# It exists because its issuer had it authorized.
+			self.status = "Authorized"
+			self.add_event("Authorized")
+		else:
+			self.status = "Draft"
+			if self.access_key or self.authorized_at:
+				frappe.throw(
+					_("The access key comes with the authorization of the document"),
+					title=_("Invalid Access Key"),
+				)
+
+	def set_content(self, before) -> None:
+		if self.sales_invoice:
+			self.copy_sales_invoice(before)
+		if frappe.get_cached_value("Company", self.company, "country") != "Brazil":
+			frappe.throw(_("{0} is not a company in Brazil").format(frappe.bold(self.company)))
+		self.company_legal_name = get_legal_name("Company", self.company)
+		self.company_tax_id = frappe.get_cached_value("Company", self.company, "tax_id")
+		self.party_type = "Customer" if self.direction == "Issued" else "Supplier"
+		if self.party:
+			self.party_name = get_legal_name(self.party_type, self.party)
+			self.party_tax_id = frappe.db.get_value(self.party_type, self.party, "tax_id")
+		self.total = flt(sum(flt(row.amount) for row in self.items), self.precision("total"))
+		if self.status == "Pending" and not self.items:
+			frappe.throw(_("Add the items before sending the document"), title=_("Missing Items"))
+
+	def copy_sales_invoice(self, before) -> None:
+		"""Company, customer, services and ISS of the invoice, in the currency of the company."""
+		if self.direction != "Issued" or self.document_type != "NFS-e":
+			frappe.throw(_("Only an issued NFS-e comes from a Sales Invoice"))
+		# The lock makes a simultaneous document of the same invoice wait, and then find this one.
+		invoice = frappe.get_doc("Sales Invoice", self.sales_invoice, for_update=True)
+		if not before or before.sales_invoice != self.sales_invoice:
+			invoice.check_permission("read")
+		services = [row for row in invoice.items if row.br_national_service]
+		if invoice.docstatus != 1 or invoice.is_return or invoice.is_opening == "Yes":
+			frappe.throw(
+				_("{0} must be submitted, and not be a return or an opening invoice").format(
+					frappe.bold(invoice.name)
+				),
+				title=_("Invalid Sales Invoice"),
+			)
+		if len({row.br_national_service for row in services}) != 1:
+			frappe.throw(
+				_("An NFS-e has exactly one national tax code, and {0} has {1}").format(
+					frappe.bold(invoice.name), len({row.br_national_service for row in services})
+				),
+				title=_("Invalid Sales Invoice"),
+			)
+		self.validate_single_document()
+
+		self.company = invoice.company
+		self.party = invoice.customer
+		self.set_rows(
+			"items",
+			[
+				{
+					"item_code": row.item_code,
+					"description": strip_html(row.description or "").strip() or row.item_name,
+					"national_service": row.br_national_service,
+					"nbs": frappe.get_cached_value("Item", row.item_code, "br_nbs")
+					if row.item_code
+					else None,
+					"qty": row.qty,
+					"uom": row.uom,
+					"rate": row.base_net_rate,
+					"amount": row.base_net_amount,
+					"sales_invoice_item": row.name,
+				}
+				for row in services
+			],
+		)
+		iss = {
+			"tax": "ISS",
+			"withheld": invoice.br_iss_withheld,
+			"base": invoice.br_iss_base,
+			"rate": invoice.br_iss_rate,
+			"amount": invoice.br_iss_amount,
+		}
+		self.set_rows("taxes", [iss] if invoice.br_iss_base else [])
+
+	def validate_single_document(self) -> None:
+		"""One invoice never has two documents that are, or can become, valid in the same environment."""
+		other = frappe.db.get_value(
+			self.doctype,
+			{
+				"sales_invoice": self.sales_invoice,
+				"document_type": self.document_type,
+				"environment": self.environment,
+				"status": ("not in", CLOSED),
+				"name": ("!=", self.name or ""),
+			},
+			for_update=True,
+		)
+		if other:
+			frappe.throw(
+				_("{0} already has the document {1}").format(
+					frappe.bold(self.sales_invoice), frappe.utils.get_link_to_form(self.doctype, other)
+				),
+				title=_("Duplicate Fiscal Document"),
+			)
+
+	def set_rows(self, table: str, rows: list[dict]) -> None:
+		"""Replace the rows only when they differ: the history of the document shows real changes."""
+		current = self.get(table)
+		if len(current) == len(rows) and all(
+			(old.get(field) or None) == (value or None)
+			for old, new in zip(current, rows, strict=True)
+			for field, value in new.items()
+		):
+			return
+		self.set(table, rows)
+
+	def validate_access_key(self) -> None:
+		self.access_key = re.sub(r"\s", "", self.access_key or "").upper() or None
+		if not self.access_key:
+			if self.status in ("Authorized", *CLOSED):
+				frappe.throw(_("Enter the access key"), title=_("Missing Access Key"))
+			return
+		if not ACCESS_KEYS[self.document_type].fullmatch(self.access_key):
+			frappe.throw(
+				_("{0} is not an access key of an {1}").format(
+					frappe.bold(self.access_key), self.document_type
+				),
+				title=_("Invalid Access Key"),
+			)
+		# The unique index refuses a simultaneous one, with a generic message.
+		other = frappe.db.get_value(
+			self.doctype,
+			{"company": self.company, "access_key": self.access_key, "name": ("!=", self.name or "")},
+		)
+		if other:
+			frappe.throw(
+				_("The access key is already in the document {0}").format(
+					frappe.utils.get_link_to_form(self.doctype, other)
+				),
+				title=_("Duplicate Fiscal Document"),
+			)
+
+	def on_trash(self):
+		if self.status != "Draft":
+			frappe.throw(
+				_("A document with status {0} cannot be deleted").format(frappe.bold(_(self.status))),
+				title=_("Document Already Sent"),
+			)
+
+
+def on_doctype_update():
+	# Not the key alone: two companies of the site can be the two parties of the same document.
+	frappe.db.add_unique("BR Fiscal Document", ["company", "access_key"], "unique_company_access_key")

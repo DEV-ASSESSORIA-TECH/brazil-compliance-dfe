@@ -10,6 +10,8 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance_dfe/manifests/`: custom fields, applied by frappe_provisioning. No field is declared yet.
 - `brazil_compliance_dfe/provisioning.py`: applies this app's manifests on install and migrate. frappe_provisioning is an embedded Python dependency, not a required app. See `docs/provisioning.md`.
 - `brazil_compliance_dfe/brazil_dfe/`: the app's single Frappe module.
+- `brazil_compliance_dfe/brazil_dfe/doctype/br_fiscal_document/`: central record of issued and received documents. Its status changes only through `set_status`, and its content is frozen after it is sent. See `docs/fiscal-document.md`.
+- `brazil_compliance_dfe/dashboards.py`: fiscal documents in the connections of the Sales Invoice.
 - `brazil_compliance_dfe/locale/pt_BR.po`: pt-BR translations of the app's strings and field labels.
 - `brazil_compliance_dfe/tests/`: tests.
 - `brazil_compliance_dfe/patches.txt`: data migrations, run on `bench migrate`.

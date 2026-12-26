@@ -9,6 +9,9 @@ extra_css = ["assets/stylesheets/brand.css"]
 nav = [
   { "Início" = "index.md" },
   { "Roadmap" = "roadmap.md" },
+  { "Usar" = [
+    { "Documento fiscal" = "fiscal-document.md" },
+  ] },
   { "Administrar" = [
     { "Compatibilidade" = "compatibility.md" },
     { "Provisionamento" = "provisioning.md" },

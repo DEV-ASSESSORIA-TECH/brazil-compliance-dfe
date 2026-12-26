@@ -27,7 +27,7 @@ Para o [ERPNext v16](compatibility.md), junto com o [Brazil Compliance](https://
 <div class="admonition warning" markdown>
 <p class="admonition-title">Em desenvolvimento</p>
 
-O app não emite nem recebe documentos fiscais e não tem versão publicada. As funcionalidades previstas estão no [roadmap](roadmap.md).
+O app registra o [documento fiscal](fiscal-document.md), mas não o envia nem o busca num provedor, e não tem versão publicada. As funcionalidades previstas estão no [roadmap](roadmap.md).
 
 </div>
 

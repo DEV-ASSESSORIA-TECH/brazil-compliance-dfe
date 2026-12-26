@@ -13,3 +13,7 @@ after_install = "brazil_compliance_dfe.provisioning.apply"
 after_migrate = "brazil_compliance_dfe.provisioning.apply"
 
 provisioning_manifests = ["manifests"]
+
+override_doctype_dashboards = {
+	"Sales Invoice": "brazil_compliance_dfe.dashboards.get_sales_invoice_dashboard"
+}

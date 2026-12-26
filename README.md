@@ -14,7 +14,7 @@ O **Brazil Compliance DF-e** cuida dos documentos fiscais eletrônicos brasileir
 
 ## Status
 
-**Em desenvolvimento, sem versão publicada. O app não emite nem recebe documentos fiscais.** O repositório contém a base do app: instalação, provisionamento, testes, CI e documentação. O [roadmap](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/roadmap/) lista o que será entregue.
+**Em desenvolvimento, sem versão publicada. O app não emite nem recebe documentos fiscais.** O app já registra o [documento fiscal](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/fiscal-document/) a partir da fatura, com situações e eventos, sem enviá-lo. O [roadmap](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/roadmap/) lista o que será entregue.
 
 ## Instalação para desenvolvimento
 

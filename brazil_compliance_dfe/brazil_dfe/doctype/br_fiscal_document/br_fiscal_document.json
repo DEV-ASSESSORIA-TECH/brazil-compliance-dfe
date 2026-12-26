@@ -1,0 +1,300 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-26 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "document_type",
+  "direction",
+  "sales_invoice",
+  "main_column",
+  "company",
+  "environment",
+  "status",
+  "authorization_section",
+  "access_key",
+  "authorization_column",
+  "authorized_at",
+  "parties_section",
+  "company_legal_name",
+  "company_tax_id",
+  "party_column",
+  "party_type",
+  "party",
+  "party_name",
+  "party_tax_id",
+  "items_section",
+  "items",
+  "total",
+  "taxes_section",
+  "taxes",
+  "events_section",
+  "events"
+ ],
+ "fields": [
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Select",
+   "label": "Document Type",
+   "options": "NFS-e\nNF-e\nNFC-e",
+   "default": "NFS-e",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "direction",
+   "fieldtype": "Select",
+   "label": "Direction",
+   "options": "Issued\nReceived",
+   "default": "Issued",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice",
+   "depends_on": "eval:doc.direction == 'Issued'",
+   "link_filters": "[[\"Sales Invoice\",\"docstatus\",\"=\",1],[\"Sales Invoice\",\"is_return\",\"=\",0]]",
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "description": "An NFS-e copies its data from the invoice on every save, until it is sent."
+  },
+  {
+   "fieldname": "main_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "fetch_from": "sales_invoice.company",
+   "link_filters": "[[\"Company\",\"country\",\"=\",\"Brazil\"]]"
+  },
+  {
+   "fieldname": "environment",
+   "fieldtype": "Select",
+   "label": "Environment",
+   "options": "Test\nProduction",
+   "default": "Test",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Documents of the test environment have no legal value."
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPending\nAuthorized\nRejected\nCancelled\nReplaced",
+   "default": "Draft",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "authorization_section",
+   "fieldtype": "Section Break",
+   "label": "Authorization",
+   "depends_on": "eval:doc.access_key || doc.direction == 'Received'"
+  },
+  {
+   "fieldname": "access_key",
+   "fieldtype": "Data",
+   "label": "Access Key",
+   "length": 50,
+   "no_copy": 1,
+   "read_only_depends_on": "eval:doc.direction == 'Issued'",
+   "mandatory_depends_on": "eval:doc.direction == 'Received'",
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "authorization_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "authorized_at",
+   "fieldtype": "Datetime",
+   "label": "Authorized At",
+   "no_copy": 1,
+   "read_only_depends_on": "eval:doc.direction == 'Issued'"
+  },
+  {
+   "fieldname": "parties_section",
+   "fieldtype": "Section Break",
+   "label": "Parties"
+  },
+  {
+   "fieldname": "company_legal_name",
+   "fieldtype": "Data",
+   "label": "Company Legal Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company_tax_id",
+   "fieldtype": "Data",
+   "label": "Company Tax ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "party_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Link",
+   "label": "Party Type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Dynamic Link",
+   "label": "Party",
+   "options": "party_type",
+   "read_only_depends_on": "sales_invoice"
+  },
+  {
+   "fieldname": "party_name",
+   "fieldtype": "Data",
+   "label": "Party Name",
+   "read_only_depends_on": "party",
+   "in_list_view": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "party_tax_id",
+   "fieldtype": "Data",
+   "label": "Party Tax ID",
+   "read_only_depends_on": "party",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "BR Fiscal Document Item",
+   "read_only_depends_on": "sales_invoice"
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "label": "Total",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "taxes_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "taxes",
+   "fieldtype": "Table",
+   "label": "Taxes",
+   "options": "BR Fiscal Document Tax",
+   "read_only_depends_on": "sales_invoice"
+  },
+  {
+   "fieldname": "events_section",
+   "fieldtype": "Section Break",
+   "depends_on": "eval:(doc.events || []).length"
+  },
+  {
+   "fieldname": "events",
+   "fieldtype": "Table",
+   "label": "Events",
+   "options": "BR Fiscal Document Event",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-26 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Brazil DFe",
+ "name": "BR Fiscal Document",
+ "owner": "Administrator",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "title": "Draft",
+   "color": "Gray",
+   "custom": 0
+  },
+  {
+   "title": "Pending",
+   "color": "Orange",
+   "custom": 0
+  },
+  {
+   "title": "Authorized",
+   "color": "Green",
+   "custom": 0
+  },
+  {
+   "title": "Rejected",
+   "color": "Red",
+   "custom": 0
+  },
+  {
+   "title": "Cancelled",
+   "color": "Red",
+   "custom": 0
+  },
+  {
+   "title": "Replaced",
+   "color": "Blue",
+   "custom": 0
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "delete": 1,
+   "write": 1,
+   "create": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "delete": 1,
+   "write": 1,
+   "create": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1,
+   "export": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "naming_rule": "Expression",
+ "autoname": "format:DF-{YYYY}-{#####}",
+ "title_field": "party_name",
+ "track_changes": 1
+}
