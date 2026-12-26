@@ -37,7 +37,7 @@ O Brazil Compliance, instalado como `erpnext_brazil`, precisa estar no Bench ant
 - Cadastro, validação, tabela oficial ou cálculo de imposto que faltar é acrescentado no Brazil Compliance, que nunca depende deste app.
 - Campos customizados são declarados em `brazil_compliance_dfe/manifests/` e aplicados pelo frappe-provisioning. Nunca por fixtures, patches ou `create_custom_fields`. Confira antes os [campos do Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/custom-fields/): um campo tem um único app dono.
 - O código de um provedor fica no seu adaptador.
-- Uma biblioteca nova é avaliada em [fontes externas](docs/sources.md): licença compatível com a Apache 2.0, manutenção e dependências sem conflito com o Frappe.
+- Uma biblioteca nova é avaliada em [fontes externas](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/sources/): licença compatível com a Apache 2.0, manutenção e dependências sem conflito com o Frappe.
 - Todo texto de interface e rótulo de campo novo ganha tradução em `brazil_compliance_dfe/locale/pt_BR.po`.
 
 ## Segredos e dados fiscais
@@ -55,7 +55,7 @@ O Brazil Compliance, instalado como `erpnext_brazil`, precisa estar no Bench ant
 | Documentação (`README.md`, `CONTRIBUTING.md`, `docs/`)                   | Português                                               |
 | Textos de interface                                                      | Inglês dentro de `_()`, com tradução pt-BR em `locale/` |
 
-Termos brasileiros sem equivalente claro em inglês mantêm a forma original em minúsculas (`dps`, `nfse`, `cnpj`). Todo termo brasileiro usado no código está em [docs/glossary.md](docs/glossary.md) ou no [glossário do Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/glossary/).
+Termos brasileiros sem equivalente claro em inglês mantêm a forma original em minúsculas (`dps`, `nfse`, `cnpj`). Todo termo brasileiro usado no código está em [glossário](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/glossary/) ou no [glossário do Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/glossary/).
 
 ## Nomes
 
@@ -134,7 +134,7 @@ A documentação descreve o projeto como ele é agora.
 
 - Tempo presente. Sem datas, sem histórico, sem planos: nada de "hoje", "adicionamos", "novo", "agora", "antes", "vamos".
 - O histórico fica só no `git log` e no changelog, a única página com datas.
-- Funcionalidade que não existe aparece apenas em [docs/roadmap.md](docs/roadmap.md). O roadmap lista todas as funcionalidades com seu estado, atualizado no mesmo commit que implementa ou altera cada uma. Uma funcionalidade só fica Completo depois da confirmação do mantenedor.
+- Funcionalidade que não existe aparece apenas em [roadmap](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/roadmap/). O roadmap lista todas as funcionalidades com seu estado, atualizado no mesmo commit que implementa ou altera cada uma. Uma funcionalidade só fica Completo depois da confirmação do mantenedor.
 - A documentação muda no mesmo commit que o comportamento que ela descreve. O que deixou de ser verdade é apagado, não marcado como obsoleto.
 - Cada informação fica em um lugar só. Nos outros, um link.
 - Texto curto: listas, tabelas e exemplos no lugar de parágrafos.
