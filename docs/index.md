@@ -27,7 +27,7 @@ Para o [ERPNext v16](compatibility.md), junto com o [Brazil Compliance](https://
 <div class="admonition warning" markdown>
 <p class="admonition-title">Em desenvolvimento</p>
 
-O app registra o [documento fiscal](fiscal-document.md), com numeração e um [provedor simulado](issuing.md), mas não emite notas de verdade nem busca as recebidas. Ele não tem versão publicada. As funcionalidades previstas estão no [roadmap](roadmap.md).
+O app registra o [documento fiscal](fiscal-document.md), com numeração, fila de envio e um [provedor simulado](issuing.md), mas não emite notas de verdade nem busca as recebidas. Ele não tem versão publicada. As funcionalidades previstas estão no [roadmap](roadmap.md).
 
 </div>
 

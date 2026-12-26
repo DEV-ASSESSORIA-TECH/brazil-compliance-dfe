@@ -1,5 +1,8 @@
 """Sending, query and cancellation of fiscal documents. The only module that calls the providers.
 
+`issue` numbers the document and puts it in the queue. The queue is in the document, in `next_attempt_at`:
+a background job, `process`, makes each attempt, and `enqueue_due` creates the jobs that are missing.
+
 Every call has the same steps, so that a crash or a lost answer never issues a document twice:
 
 1. what will be asked is saved and committed, with the number of the document;
@@ -13,6 +16,9 @@ from collections.abc import Callable
 
 import frappe
 from frappe import _
+from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
+from frappe.translate import get_user_lang
+from frappe.utils import now_datetime, strip_html
 
 from brazil_compliance_dfe.providers import get_provider
 from brazil_compliance_dfe.providers.base import AUTHORIZED, CANCELLED, NOT_FOUND, REJECTED, Answer, NoAnswer
@@ -22,22 +28,146 @@ DOCTYPE = "BR Fiscal Document"
 MIN_REASON, MAX_REASON = 15, 255
 # Attempts to save when the database chooses this transaction to end a deadlock. The provider is called once.
 SAVE_ATTEMPTS = 8
+# Minutes that a cancellation has to be answered before the queue queries it.
+CANCELLATION_WAIT = 5
+# Documents of one batch, and of one run of `enqueue_due`.
+BATCH_SIZE = 500
 
 
 @frappe.whitelist(methods=["POST"])
 def issue(name: str) -> str:
-	"""Send the document, or send it again if the provider says that it did not receive it."""
+	"""Put the document in the queue, with its number. A pending document is tried again now."""
 	doc = load(name)
 	if doc.status == "Pending":
+		doc, _saved = save(doc, restart)
+	else:
+		doc, _saved = save(doc, lambda doc: doc.set_status("Pending"))
+	enqueue_process(name)
+	notify(_("The document is in the sending queue"), "blue")
+	return doc.status
+
+
+@frappe.whitelist(methods=["POST"])
+def issue_many(names: list | str) -> dict:
+	"""`issue` for each document. One that is refused does not stop the others."""
+	names = frappe.parse_json(names)
+	if len(names) > BATCH_SIZE:
+		frappe.throw(_("Send up to {0} documents at a time").format(BATCH_SIZE))
+	errors = {}
+	for name in names:
+		try:
+			issue(name)
+			frappe.db.commit()
+		except (frappe.ValidationError, frappe.PermissionError, frappe.QueryDeadlockError) as error:
+			frappe.db.rollback()
+			errors[name] = strip_html(str(error)) or _("The document could not be sent")
+	# The caller shows one message for all of them.
+	frappe.clear_messages()
+	return {"queued": len(names) - len(errors), "errors": errors}
+
+
+def restart(doc) -> None:
+	doc.schedule()
+	doc.save_status()
+
+
+def enqueue_process(name: str) -> None:
+	frappe.enqueue(
+		"brazil_compliance_dfe.issuing.process",
+		queue="short",
+		job_id=f"br-fiscal-document-{name}",
+		deduplicate=True,
+		enqueue_after_commit=True,
+		name=name,
+	)
+
+
+def enqueue_due() -> None:
+	"""Create the jobs of the documents whose next attempt is due. Runs every five minutes."""
+	due = frappe.get_all(
+		DOCTYPE,
+		filters=[["next_attempt_at", "is", "set"], ["next_attempt_at", "<=", now_datetime()]],
+		order_by="next_attempt_at",
+		limit=BATCH_SIZE,
+		pluck="name",
+	)
+	for name in due:
+		enqueue_process(name)
+
+
+def process(name: str) -> None:
+	"""Background job: one attempt of a document in the queue. It owns the transaction."""
+	lang = frappe.local.lang
+	try:
+		try:
+			doc = attempt(name)
+		except Exception as error:
+			doc = record_failure(name, error)
+		frappe.db.commit()
+		if doc and doc.needs_attention:
+			notify_sender(doc)
+			frappe.db.commit()
+	finally:
+		frappe.local.lang = lang
+
+
+def attempt(name: str):
+	"""Returns the document, or None when there was nothing to do."""
+	# The document is read as it is after the lock, not as it was when the job started.
+	frappe.db.commit()
+	doc = lock(name)
+	if not doc.is_due():
+		return None
+	frappe.local.lang = get_user_lang(get_sender(doc))
+	if doc.is_answer_missing():
 		doc, status = ask(doc, get_provider(doc).query)
 		if status != NOT_FOUND:
-			return doc.status
-		doc, saved = save(doc, lambda doc: doc.record_event("Sent"))
-	else:
-		doc, saved = save(doc, lambda doc: doc.set_status("Pending"))
-	if saved:
-		doc = ask_after_commit(doc, get_provider(doc).issue)
-	return doc.status
+			return doc
+	if doc.status != "Pending":
+		return doc
+	doc, saved = save(doc, lambda doc: doc.record_event("Sent"))
+	return ask_after_commit(doc, get_provider(doc).issue) if saved else None
+
+
+def record_failure(name: str, error: Exception):
+	"""Schedule another attempt after an unexpected error. Its text goes only to the Error Log: it can have
+	data of the request."""
+	frappe.db.rollback()
+	frappe.log_error(title="Fiscal document", reference_doctype=DOCTYPE, reference_name=name)
+	frappe.db.commit()
+	doc = lock(name)
+	if not doc.is_due():
+		return None
+	message = _("Unexpected error: {0}. The details are in the Error Log.").format(type(error).__name__)
+
+	def fail(doc):
+		doc.postpone(message)
+		doc.record_event("Failed", message=message)
+
+	doc, saved = save(doc, fail)
+	return doc if saved else None
+
+
+def get_sender(doc) -> str:
+	"""Who asked for the last sending or cancellation."""
+	for row in reversed(doc.events):
+		if row.event in ("Queued", "Cancellation Requested"):
+			return row.user
+	return doc.owner
+
+
+def notify_sender(doc) -> None:
+	enqueue_create_notification(
+		frappe.db.get_value("User", get_sender(doc), "email"),
+		{
+			"type": "Alert",
+			"document_type": DOCTYPE,
+			"document_name": doc.name,
+			"subject": _("The fiscal document {0} needs attention: {1}").format(
+				frappe.bold(doc.name), doc.last_error or _(doc.status)
+			),
+		},
+	)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -49,6 +179,8 @@ def query(name: str) -> str:
 			_("A document with status {0} is not queried").format(frappe.bold(_(doc.status))),
 			title=_("Invalid Status"),
 		)
+	if doc.status == "Pending" and not doc.is_answer_missing():
+		frappe.throw(_("The document is still in the queue"), title=_("Not Sent Yet"))
 	doc, _status = ask(doc, get_provider(doc).query)
 	return doc.status
 
@@ -66,12 +198,18 @@ def cancel(name: str, reason: str) -> str:
 	if doc.status != "Authorized":
 		frappe.throw(_("Only an authorized document is cancelled"), title=_("Invalid Status"))
 	provider = get_provider(doc)
-	if doc.events[-1].event in ("Cancellation Requested", "No Answer"):
+	if doc.is_answer_missing():
 		# The previous request may have been accepted.
 		doc, status = ask(doc, provider.query)
 		if status != AUTHORIZED:
 			return doc.status
-	doc, saved = save(doc, lambda doc: doc.record_event("Cancellation Requested", message=reason))
+
+	def request(doc):
+		# If this request is lost, the queue queries the provider. It never asks for a cancellation.
+		doc.schedule(minutes=CANCELLATION_WAIT)
+		doc.record_event("Cancellation Requested", message=reason)
+
+	doc, saved = save(doc, request)
 	if saved:
 		doc = ask_after_commit(doc, lambda doc: provider.cancel(doc, reason))
 	return doc.status
@@ -137,9 +275,18 @@ def ask(doc, call: Callable[..., Answer]) -> tuple:
 	try:
 		answer = call(doc)
 	except NoAnswer as error:
-		message = str(error)
-		doc, _saved = save(doc, lambda doc: doc.record_event("No Answer", message=message))
-		notify(_("The provider did not answer. Query the document before trying again."), "orange")
+		message = str(error) or _("The provider did not answer")
+
+		def record_no_answer(doc):
+			if doc.is_answer_missing():
+				doc.postpone(message)
+			doc.record_event("No Answer", message=message)
+
+		doc, _saved = save(doc, record_no_answer)
+		if doc.next_attempt_at:
+			notify(_("The provider did not answer. The app will query it again."), "orange")
+		else:
+			notify(_("The provider did not answer. Try again later."), "orange")
 		return doc, None
 	doc, saved = save(doc, lambda doc: record(doc, answer))
 	return doc, answer.status if saved else None
@@ -148,22 +295,32 @@ def ask(doc, call: Callable[..., Answer]) -> tuple:
 def record(doc, answer: Answer) -> None:
 	details = {"code": answer.code, "message": answer.message}
 	if answer.status == NOT_FOUND:
-		doc.record_event("Not Found", **details)
 		if doc.status == "Pending":
+			doc.record_event("Not Found", **details)
 			notify(_("The provider did not receive the document. It can be sent again."), "orange")
 		else:
-			notify(_("The provider did not find the document"), "red")
+			message = _("The provider did not find the document")
+			doc.settle(message, needs_attention=True)
+			doc.record_event("Not Found", code=answer.code, message=answer.message or message)
+			notify(message, "red")
 	elif answer.status == AUTHORIZED:
 		if doc.status == "Pending":
 			doc.set_status(
 				"Authorized", access_key=answer.access_key, authorized_at=answer.authorized_at, **details
 			)
+		elif doc.is_answer_missing():
+			message = _("The provider did not receive the cancellation. The document is still authorized.")
+			doc.settle(message, needs_attention=True)
+			doc.record_event("Not Found", message=message)
+			notify(message, "orange")
+			return
 		notify(_("The document is authorized"), "green")
 	elif answer.status == REJECTED:
 		if doc.status == "Pending":
 			doc.set_status("Rejected", **details)
 			notify(_("The provider refused the document. See the events."), "red")
 		else:
+			doc.settle()
 			doc.record_event("Cancellation Refused", **details)
 			notify(_("The provider refused the cancellation. See the events."), "red")
 	elif answer.status == CANCELLED:

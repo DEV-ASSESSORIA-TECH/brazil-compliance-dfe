@@ -7,7 +7,7 @@ from brazil_compliance.legal_name import get_legal_name
 from frappe import _
 from frappe.core.doctype.version.version import get_diff
 from frappe.model.document import Document
-from frappe.utils import cint, flt, now_datetime, strip_html
+from frappe.utils import add_to_date, cint, flt, get_datetime, now_datetime, strip_html
 
 from brazil_compliance_dfe.numbering import clean_tax_id, get_numbering_key, get_settings
 from brazil_compliance_dfe.providers import is_available
@@ -28,7 +28,10 @@ CLOSED = ("Cancelled", "Replaced")
 
 # Fields that only `set_status` and `record_event` change.
 NUMBER_FIELDS = {"series", "number", "numbering_key", "provider"}
-STATUS_FIELDS = {"status", "access_key", "authorized_at", "events", *NUMBER_FIELDS}
+QUEUE_FIELDS = {"attempts", "next_attempt_at", "needs_attention", "last_error"}
+STATUS_FIELDS = {"status", "access_key", "authorized_at", "events", *NUMBER_FIELDS, *QUEUE_FIELDS}
+# Minutes until the next attempt, after each failure. After about a day, someone has to look at it.
+RETRY_DELAYS = (1, 5, 15, 60, 360, 360, 360, 360)
 # What a number belongs to: with another value, it would be a number of another sequence.
 NUMBER_SCOPE = ("company", "document_type", "environment", "direction")
 
@@ -45,6 +48,7 @@ class BRFiscalDocument(Document):
 	def onload(self):
 		"""Whether the form shows the buttons that talk to the provider."""
 		self.set_onload("can_issue", self.direction == "Issued" and is_available(self))
+		self.set_onload("can_query", self.status == "Authorized" or self.is_answer_missing())
 
 	def set_status(
 		self,
@@ -73,13 +77,53 @@ class BRFiscalDocument(Document):
 		if status == "Authorized":
 			self.access_key = access_key
 			self.authorized_at = authorized_at or now_datetime()
-		self.add_event("Sent" if status == "Pending" else status, code, message)
+		if status == "Pending":
+			self.schedule()
+		else:
+			self.settle(message if status == "Rejected" else None, needs_attention=status == "Rejected")
+		self.add_event("Queued" if status == "Pending" else status, code, message)
 		self.save_status()
 
 	def record_event(self, event: str, code: str | None = None, message: str | None = None) -> None:
 		"""Record what happened at the provider without changing the status, and save."""
 		self.add_event(event, code, message)
 		self.save_status()
+
+	def schedule(self, minutes: int = 0) -> None:
+		"""Put the document in the queue, with all the attempts ahead. The caller saves."""
+		self.settle()
+		self.next_attempt_at = add_to_date(now_datetime(), minutes=minutes)
+
+	def postpone(self, error: str) -> None:
+		"""Schedule the attempt after a failed one, or ask for attention after the last. The caller saves."""
+		self.attempts = cint(self.attempts) + 1
+		if self.attempts > len(RETRY_DELAYS):
+			self.next_attempt_at, self.needs_attention = None, 1
+		else:
+			self.next_attempt_at = add_to_date(now_datetime(), minutes=RETRY_DELAYS[self.attempts - 1])
+		self.last_error = error
+
+	def settle(self, error: str | None = None, needs_attention: bool = False) -> None:
+		"""Take the document out of the queue. The caller saves."""
+		self.update(
+			{
+				"attempts": 0,
+				"next_attempt_at": None,
+				"needs_attention": cint(needs_attention),
+				"last_error": error,
+			}
+		)
+
+	def is_due(self) -> bool:
+		return bool(self.next_attempt_at) and get_datetime(self.next_attempt_at) <= now_datetime()
+
+	def is_answer_missing(self) -> bool:
+		"""Whether the provider may have received a sending or a cancellation that has no answer. Then it
+		is queried before anything else. A document that only waits in the queue was never sent."""
+		for row in reversed(self.events):
+			if row.event not in ("No Answer", "Failed"):
+				return row.event in ("Sent", "Cancellation Requested")
+		return False
 
 	def save_status(self) -> None:
 		self.flags.changing_status = True
@@ -102,7 +146,8 @@ class BRFiscalDocument(Document):
 
 	def validate(self):
 		# Empty is zero in the database.
-		self.series, self.number = cint(self.series), cint(self.number)
+		for field in ("series", "number", "attempts", "needs_attention"):
+			self.set(field, cint(self.get(field)))
 		before = self.get_doc_before_save()
 		if before:
 			self.validate_changes(before)

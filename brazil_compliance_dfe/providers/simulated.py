@@ -27,10 +27,9 @@ class SimulatedProvider(Provider):
 	def query(self, doc) -> Answer:
 		received = self.settings.simulated_answer != "Not Received"
 		if doc.status == "Authorized":
-			requested = any(row.event == "Cancellation Requested" for row in doc.events)
-			refused = doc.events[-1].event == "Cancellation Refused"
-			return Answer(CANCELLED) if received and requested and not refused else self.authorized(doc)
-		if not received:
+			# The request without an answer is the one of the cancellation.
+			return Answer(CANCELLED) if received and doc.is_answer_missing() else self.authorized(doc)
+		if not received or not doc.is_answer_missing():
 			return Answer(NOT_FOUND)
 		return self.rejected() if self.settings.simulated_answer == "Reject" else self.authorized(doc)
 
