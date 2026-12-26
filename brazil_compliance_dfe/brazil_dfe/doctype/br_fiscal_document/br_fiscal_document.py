@@ -86,7 +86,7 @@ class BRFiscalDocument(Document):
 		else:
 			self.set_initial_status()
 		if not before or before.status in EDITABLE:
-			self.set_content(before)
+			self.set_content()
 		self.validate_access_key()
 
 	def validate_changes(self, before) -> None:
@@ -118,9 +118,9 @@ class BRFiscalDocument(Document):
 					title=_("Invalid Access Key"),
 				)
 
-	def set_content(self, before) -> None:
+	def set_content(self) -> None:
 		if self.sales_invoice:
-			self.copy_sales_invoice(before)
+			self.copy_sales_invoice()
 		if frappe.get_cached_value("Company", self.company, "country") != "Brazil":
 			frappe.throw(_("{0} is not a company in Brazil").format(frappe.bold(self.company)))
 		self.company_legal_name = get_legal_name("Company", self.company)
@@ -133,14 +133,13 @@ class BRFiscalDocument(Document):
 		if self.status == "Pending" and not self.items:
 			frappe.throw(_("Add the items before sending the document"), title=_("Missing Items"))
 
-	def copy_sales_invoice(self, before) -> None:
+	def copy_sales_invoice(self) -> None:
 		"""Company, customer, services and ISS of the invoice, in the currency of the company."""
 		if self.direction != "Issued" or self.document_type != "NFS-e":
 			frappe.throw(_("Only an issued NFS-e comes from a Sales Invoice"))
 		# The lock makes a simultaneous document of the same invoice wait, and then find this one.
 		invoice = frappe.get_doc("Sales Invoice", self.sales_invoice, for_update=True)
-		if not before or before.sales_invoice != self.sales_invoice:
-			invoice.check_permission("read")
+		invoice.check_permission("read")
 		services = [row for row in invoice.items if row.br_national_service]
 		if invoice.docstatus != 1 or invoice.is_return or invoice.is_opening == "Yes":
 			frappe.throw(

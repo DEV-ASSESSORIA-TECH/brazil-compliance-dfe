@@ -15,9 +15,13 @@ O app não envia o documento a nenhum provedor. Um documento criado aqui fica em
 1. Em **Conexões**, no grupo **Documentos Fiscais**, clique em **+**.
 1. Salve. O documento copia da fatura a empresa, o cliente, os serviços e o ISS.
 
+![Aba Conexões da fatura de venda, com o grupo Documentos Fiscais](assets/screenshots/sales-invoice-connections.png){ width="700" }
+
 A fatura precisa ter itens com exatamente um [código de tributação nacional](https://dev-assessoria-tech.github.io/brazil-compliance/services/), como a NFS-e exige. Itens sem o código ficam de fora. Devoluções e faturas de abertura não são aceitas. Enviar a fatura não cria o documento, e cancelar a fatura não o cancela.
 
 Enquanto o documento está em **Rascunho** ou **Rejeitado**, cada gravação copia os dados de novo. Depois do envio, uma mudança no cadastro não altera o documento.
+
+O documento e a lista abrem no menu **BR** do Brazil Compliance. Para ver a lista, procure por `Documento Fiscal` na busca.
 
 ## Situações
 

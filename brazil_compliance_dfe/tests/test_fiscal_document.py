@@ -1,4 +1,5 @@
 import frappe
+from frappe.boot import get_module_sidebars
 from frappe.tests import IntegrationTestCase
 
 from brazil_compliance_dfe.dashboards import get_sales_invoice_dashboard
@@ -289,6 +290,41 @@ class TestFiscalDocument(IntegrationTestCase):
 		]
 		doc = self.new_received(taxes=taxes).insert().reload()
 		self.assertEqual([row.rate for row in doc.taxes], [0.1, 0, 0.9])
+
+	def test_invoice_is_copied_only_for_who_can_read_it(self):
+		doc = self.new_document()
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": "fiscal@example.com",
+				"first_name": "Fiscal",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Accounts User"}],
+			}
+		).insert()
+		frappe.set_user(user.name)
+		doc = frappe.get_doc(doc.doctype, doc.name)
+		doc.save()
+		frappe.set_user("Administrator")
+		other = self.new_company("Other Test Issuer")
+		frappe.get_doc(
+			{
+				"doctype": "User Permission",
+				"user": user.name,
+				"allow": "Company",
+				"for_value": other,
+				"apply_to_all_doctypes": 0,
+				"applicable_for": "Sales Invoice",
+			}
+		).insert()
+		frappe.set_user(user.name)
+		with self.assertRaises(frappe.PermissionError):
+			frappe.get_doc(doc.doctype, doc.name).save()
+
+	def test_documents_are_in_the_menu_of_brazil_compliance(self):
+		sidebars = get_module_sidebars()
+		self.assertIn("Brazil", sidebars)
+		self.assertNotIn("Brazil DFe", sidebars)
 
 	def test_connections_of_the_sales_invoice(self):
 		data = get_sales_invoice_dashboard({"transactions": []})

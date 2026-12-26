@@ -14,6 +14,9 @@ after_migrate = "brazil_compliance_dfe.provisioning.apply"
 
 provisioning_manifests = ["manifests"]
 
+# The navigation is in the BR menu of Brazil Compliance: without this, the module gets a desk of its own.
+code_only_modules = {"Brazil DFe": ["Brazil"]}
+
 override_doctype_dashboards = {
 	"Sales Invoice": "brazil_compliance_dfe.dashboards.get_sales_invoice_dashboard"
 }
