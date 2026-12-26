@@ -228,7 +228,7 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: |
           bench get-app --skip-assets --branch "$ERPNEXT_REF" https://github.com/frappe/erpnext
-          bench get-app --skip-assets --branch "$BRAZIL_COMPLIANCE_REF" https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil
+          bench get-app --skip-assets --branch "$BRAZIL_COMPLIANCE_REF" https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance
           if [ "$MODE" = app ]; then
             bench get-app --skip-assets --branch "$PROVISIONING_APP_REF" https://github.com/DEV-ASSESSORIA-TECH/frappe-provisioning
           fi

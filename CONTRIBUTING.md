@@ -21,7 +21,7 @@ Correções pequenas podem ir direto para um PR. Para mudanças maiores de compo
 
 ```bash
 bench get-app --branch version-16 https://github.com/frappe/erpnext
-bench get-app --branch v0.11.0 https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil
+bench get-app --branch v0.11.0 https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance
 bench get-app https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe
 bench --site <site> install-app brazil_compliance_dfe
 cd apps/brazil_compliance_dfe

@@ -5,7 +5,7 @@ app_description = "Brazilian electronic fiscal documents for ERPNext"
 app_email = "contato@assessoriatech.com"
 app_license = "apache-2.0"
 
-# Brazil Compliance by its app name, erpnext_brazil: Frappe would read "owner/erpnext-brazil" as an app called "erpnext-brazil".
+# By its app name, erpnext_brazil: Frappe would read "owner/brazil-compliance" as an app called "brazil-compliance".
 required_apps = ["frappe/erpnext", "erpnext_brazil"]
 
 # frappe_provisioning is a Python dependency (pyproject.toml), not a required app.
