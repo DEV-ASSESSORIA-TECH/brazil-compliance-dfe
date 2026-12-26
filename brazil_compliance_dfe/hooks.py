@@ -3,7 +3,7 @@ app_title = "Brazil Compliance DF-e"
 app_publisher = "ASSESSORIA TECNOLOGIA E GESTÃO"
 app_description = "Brazilian electronic fiscal documents for ERPNext"
 app_email = "contato@assessoriatech.com"
-app_license = "apache-2.0"
+app_license = "agpl-3.0"
 
 # By its app name, brazil_compliance: Frappe would read "owner/brazil-compliance" as an app called "brazil-compliance".
 required_apps = ["frappe/erpnext", "brazil_compliance"]
