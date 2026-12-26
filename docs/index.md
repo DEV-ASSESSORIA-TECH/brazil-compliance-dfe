@@ -1,17 +1,17 @@
 <h1 class="br-hero">
 <svg xmlns="http://www.w3.org/2000/svg" width="850" height="200" viewBox="25 0 850 200" role="img" aria-labelledby="title desc">
   <title id="title">Brazil Compliance DF-e</title>
-  <desc id="desc">Um sinal de validação dentro de um documento, em transição do verde para o azul. Documentos fiscais no ERPNext.</desc>
-  <defs>
-    <linearGradient id="local" x1="0" x2="1"><stop offset=".2" stop-color="#10B981"/><stop offset=".9" stop-color="#3B82F6"/></linearGradient>
-    <style>
-      .name { fill: #172033; }
-      .tagline { fill: #526176; }
-      @media (prefers-color-scheme: dark) { .name { fill: #F1F5F9; } .tagline { fill: #94A3B8; } }
-    </style>
-  </defs>
-  <g transform="translate(20 20) scale(1.25)" fill="none">
-    <path d="M30 14H76L102 40V114H30Z M47 72L61 86L86 58" stroke="url(#local)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <desc id="desc">Um documento com a ponta dobrada, em azul e branco. Documentos fiscais no ERPNext.</desc>
+  <style>
+    .name { fill: #172033; }
+    .tagline { fill: #526176; }
+    @media (prefers-color-scheme: dark) { .name { fill: #F1F5F9; } .tagline { fill: #94A3B8; } }
+  </style>
+  <g transform="translate(25 22) scale(5.571)" fill="none">
+    <rect width="28" height="28" rx="7" fill="#1D4ED8"/>
+    <path d="M8 5H13.6V11.4H20V23H8Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M16.8 4.8L20.2 8.2H16.8Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M10.5 15.4H17.5M10.5 19.3H15" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>
   </g>
   <g font-family="Inter, Arial, sans-serif">
     <text class="name" x="218" y="97" font-size="54" font-weight="700" letter-spacing="-1.8">Brazil Compliance DF-e</text>
