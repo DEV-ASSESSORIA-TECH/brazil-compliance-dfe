@@ -6,14 +6,14 @@ O app é desenvolvido para o Frappe e o ERPNext v16. Não há suporte a versões
 
 O CI instala o app num site novo e roda todos os testes com estas versões:
 
-| Componente          | Versão                                                           |
-| ------------------- | ---------------------------------------------------------------- |
-| Frappe              | v16.66.0                                                         |
-| ERPNext             | v16.63.0                                                         |
-| Brazil Compliance   | v0.11.0, instalado como `erpnext_brazil` (aceita `>=0.11,<0.12`) |
-| Python              | 3.14                                                             |
-| MariaDB             | 11.8                                                             |
-| frappe-provisioning | `>=0.6,<0.7` (dependência Python); app coordenador em v0.6.0     |
+| Componente          | Versão                                                       |
+| ------------------- | ------------------------------------------------------------ |
+| Frappe              | v16.66.0                                                     |
+| ERPNext             | v16.63.0                                                     |
+| Brazil Compliance   | v0.12.0 (aceita `>=0.12,<0.13`)                              |
+| Python              | 3.14                                                         |
+| MariaDB             | 11.8                                                         |
+| frappe-provisioning | `>=0.6,<0.7` (dependência Python); app coordenador em v0.6.0 |
 
 Uma execução semanal repete a verificação com a ponta das branches `version-16` do Frappe e do ERPNext e da `main` do Brazil Compliance. Os detalhes estão em [automação](automation.md).
 

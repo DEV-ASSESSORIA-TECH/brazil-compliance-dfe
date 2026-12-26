@@ -9,7 +9,7 @@ flowchart LR
     provisioning["provisioning.py"]
     manifests["manifests/*.json"]
   end
-  brazil["erpnext_brazil<br/>cadastros e impostos"]
+  brazil["brazil_compliance<br/>cadastros e impostos"]
   erpnext["erpnext"]
   fp["frappe-provisioning<br/>(dependência Python)"]
   site[("Site")]

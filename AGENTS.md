@@ -1,6 +1,6 @@
 # Brazil Compliance DF-e Agent Guide
 
-Brazil Compliance DF-e is a Frappe app for Brazilian electronic fiscal documents in ERPNext: issue, receipt, events and storage. It requires Brazil Compliance (`erpnext_brazil`), which has the registration data, official tables and taxes. See the status in [README.md](README.md).
+Brazil Compliance DF-e is a Frappe app for Brazilian electronic fiscal documents in ERPNext: issue, receipt, events and storage. It requires Brazil Compliance (`brazil_compliance`), which has the registration data, official tables and taxes. See the status in [README.md](README.md).
 
 Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian terms and their code identifiers are in [docs/glossary.md](docs/glossary.md) and in the glossary of Brazil Compliance. Follow both.
 

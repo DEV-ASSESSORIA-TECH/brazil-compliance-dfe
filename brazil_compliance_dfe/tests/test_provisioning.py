@@ -8,7 +8,7 @@ class TestProvisioning(IntegrationTestCase):
 	def test_required_apps_are_installed_first(self):
 		installed = frappe.get_installed_apps()
 		position = installed.index("brazil_compliance_dfe")
-		for app in ("erpnext", "erpnext_brazil"):
+		for app in ("erpnext", "brazil_compliance"):
 			self.assertLess(installed.index(app), position, app)
 
 	def test_site_matches_the_manifests(self):
