@@ -21,7 +21,7 @@ A fatura precisa ter itens com exatamente um [código de tributação nacional](
 
 Enquanto o documento está em **Rascunho** ou **Rejeitado**, cada gravação copia os dados de novo. Depois do envio, uma mudança no cadastro não altera o documento.
 
-O documento e a lista abrem no menu **BR** do Brazil Compliance. Para ver a lista, procure por `Documento Fiscal` na busca.
+A lista fica no menu **BR**, em **Documentos Fiscais**, a partir do Brazil Compliance 0.13.0. Em qualquer versão, procure por `Documento Fiscal` na busca.
 
 Para enviar, consultar e cancelar, veja [Emissão](issuing.md).
 
