@@ -177,6 +177,8 @@ class BRFiscalDocument(Document):
 	def set_initial_status(self) -> None:
 		if self.status not in (None, "", "Draft") or self.events:
 			frappe.throw(_("The status is not changed by hand"), title=_("Invalid Status"))
+		# Only a sending puts a document in the queue.
+		self.settle()
 		if self.direction == "Received":
 			# It exists because its issuer had it authorized.
 			self.status = "Authorized"

@@ -157,14 +157,18 @@ def get_sender(doc) -> str:
 
 
 def notify_sender(doc) -> None:
+	sender = get_sender(doc)
+	lang = get_user_lang(sender)
+	# The subject is HTML, and the error can be a text of the provider.
+	reason = frappe.utils.escape_html(doc.last_error or _(doc.status, lang))
 	enqueue_create_notification(
-		frappe.db.get_value("User", get_sender(doc), "email"),
+		frappe.db.get_value("User", sender, "email"),
 		{
 			"type": "Alert",
 			"document_type": DOCTYPE,
 			"document_name": doc.name,
-			"subject": _("The fiscal document {0} needs attention: {1}").format(
-				frappe.bold(doc.name), doc.last_error or _(doc.status)
+			"subject": _("The fiscal document {0} needs attention: {1}", lang).format(
+				frappe.bold(doc.name), reason
 			),
 		},
 	)
@@ -181,7 +185,11 @@ def query(name: str) -> str:
 		)
 	if doc.status == "Pending" and not doc.is_answer_missing():
 		frappe.throw(_("The document is still in the queue"), title=_("Not Sent Yet"))
+	needed_attention = doc.needs_attention
 	doc, _status = ask(doc, get_provider(doc).query)
+	if doc.needs_attention and not needed_attention and get_sender(doc) != frappe.session.user:
+		# Who queries sees the answer. Who sent the document would not know.
+		notify_sender(doc)
 	return doc.status
 
 

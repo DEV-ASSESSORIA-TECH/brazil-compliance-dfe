@@ -15,7 +15,7 @@ from brazil_compliance_dfe.brazil_dfe.doctype.br_issuing_settings.br_issuing_set
 	BRIssuingSettings,
 )
 from brazil_compliance_dfe.providers import PROVIDERS
-from brazil_compliance_dfe.providers.base import AUTHORIZED, NOT_FOUND, Answer, NoAnswer
+from brazil_compliance_dfe.providers.base import AUTHORIZED, NOT_FOUND, REJECTED, Answer, NoAnswer
 from brazil_compliance_dfe.providers.simulated import SimulatedProvider, get_access_key
 from brazil_compliance_dfe.tests.utils import NFSE_KEY, FiscalTestCase
 
@@ -309,6 +309,28 @@ class TestIssuing(FiscalTestCase):
 		self.answer("Authorize")
 		self.assertEqual(self.send(), "Authorized")
 		self.assertEqual((self.doc.needs_attention, self.doc.number), (0, 1))
+
+	def test_query_by_another_user_notifies_the_sender(self):
+		self.provider(issue=[NoAnswer()], query=[Answer(REJECTED, message="<img src=x onerror=alert(1)>")])
+		self.send()
+		with patch.object(issuing, "get_sender", return_value="Guest"):
+			self.assertEqual(issuing.query(self.doc.name), "Rejected")
+		(notification,) = self.notifications()
+		self.assertEqual(notification.for_user, "Guest")
+		self.assertNotIn("<img", notification.subject)
+
+	def test_query_by_the_sender_does_not_notify(self):
+		self.provider(issue=[NoAnswer()], query=[Answer(REJECTED)])
+		self.send()
+		issuing.query(self.doc.name)
+		self.assertEqual(self.notifications(), [])
+
+	def test_new_document_is_not_in_the_queue(self):
+		doc = self.new_document(next_attempt_at="2026-01-01", attempts=3, needs_attention=1, last_error="x")
+		doc.reload()
+		self.assertEqual(
+			(doc.next_attempt_at, doc.attempts, doc.needs_attention, doc.last_error), (None, 0, 0, None)
+		)
 
 	def test_repeated_job_does_nothing(self):
 		self.provider(issue=[NoAnswer()])
