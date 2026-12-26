@@ -7,7 +7,10 @@ from brazil_compliance.legal_name import get_legal_name
 from frappe import _
 from frappe.core.doctype.version.version import get_diff
 from frappe.model.document import Document
-from frappe.utils import flt, now_datetime, strip_html
+from frappe.utils import cint, flt, now_datetime, strip_html
+
+from brazil_compliance_dfe.numbering import get_numbering_key, get_settings
+from brazil_compliance_dfe.providers import is_available
 
 # Where each status can go. A rejected document is corrected and sent again as the same document.
 TRANSITIONS = {
@@ -23,8 +26,11 @@ EDITABLE = ("Draft", "Rejected")
 # Statuses that release the invoice for another document.
 CLOSED = ("Cancelled", "Replaced")
 
-# Fields that only `set_status` changes.
-STATUS_FIELDS = {"status", "access_key", "authorized_at", "events"}
+# Fields that only `set_status` and `record_event` change.
+NUMBER_FIELDS = {"series", "number", "numbering_key", "provider"}
+STATUS_FIELDS = {"status", "access_key", "authorized_at", "events", *NUMBER_FIELDS}
+# What a number belongs to: with another value, it would be a number of another sequence.
+NUMBER_SCOPE = ("company", "document_type", "environment", "direction")
 
 # Formats of the official schemas of the NFS-e 1.02, with room for the alphanumeric CNPJ.
 NFE_KEY = re.compile(r"[0-9]{6}[0-9A-Z]{14}[0-9]{24}")
@@ -36,6 +42,10 @@ ACCESS_KEYS = {
 
 
 class BRFiscalDocument(Document):
+	def onload(self):
+		"""Whether the form shows the buttons that talk to the provider."""
+		self.set_onload("can_issue", self.direction == "Issued" and is_available(self))
+
 	def set_status(
 		self,
 		status: str,
@@ -56,11 +66,22 @@ class BRFiscalDocument(Document):
 				),
 				title=_("Invalid Status"),
 			)
+		if status == "Pending":
+			# Before the locks of `save`, so that simultaneous documents wait here instead of in a deadlock.
+			get_settings(self, for_update=True)
 		self.status = status
 		if status == "Authorized":
 			self.access_key = access_key
 			self.authorized_at = authorized_at or now_datetime()
 		self.add_event("Sent" if status == "Pending" else status, code, message)
+		self.save_status()
+
+	def record_event(self, event: str, code: str | None = None, message: str | None = None) -> None:
+		"""Record what happened at the provider without changing the status, and save."""
+		self.add_event(event, code, message)
+		self.save_status()
+
+	def save_status(self) -> None:
 		self.flags.changing_status = True
 		try:
 			self.save()
@@ -80,6 +101,8 @@ class BRFiscalDocument(Document):
 		)
 
 	def validate(self):
+		# Empty is zero in the database.
+		self.series, self.number = cint(self.series), cint(self.number)
 		before = self.get_doc_before_save()
 		if before:
 			self.validate_changes(before)
@@ -87,6 +110,9 @@ class BRFiscalDocument(Document):
 			self.set_initial_status()
 		if not before or before.status in EDITABLE:
 			self.set_content()
+			self.validate_number_scope(before)
+			if self.status == "Pending":
+				self.assign_number()
 		self.validate_access_key()
 
 	def validate_changes(self, before) -> None:
@@ -112,6 +138,10 @@ class BRFiscalDocument(Document):
 			self.add_event("Authorized")
 		else:
 			self.status = "Draft"
+			if any(self.get(field) for field in NUMBER_FIELDS):
+				frappe.throw(
+					_("The number comes with the sending of the document"), title=_("Invalid Number")
+				)
 			if self.access_key or self.authorized_at:
 				frappe.throw(
 					_("The access key comes with the authorization of the document"),
@@ -132,6 +162,26 @@ class BRFiscalDocument(Document):
 		self.total = flt(sum(flt(row.amount) for row in self.items), self.precision("total"))
 		if self.status == "Pending" and not self.items:
 			frappe.throw(_("Add the items before sending the document"), title=_("Missing Items"))
+
+	def validate_number_scope(self, before) -> None:
+		if before and before.number and any(before.get(field) != self.get(field) for field in NUMBER_SCOPE):
+			frappe.throw(
+				_(
+					"A document that has a number keeps its company, type and environment. Create another one."
+				),
+				title=_("Document Already Numbered"),
+			)
+
+	def assign_number(self) -> None:
+		"""Number of the first sending, kept in the next ones. The settings stay locked until the commit."""
+		settings = get_settings(self, for_update=True)
+		if not self.number:
+			self.series, self.number = settings.series, settings.take_number()
+		self.provider = settings.provider
+		# The unique index refuses the same number twice, whatever happens to the settings.
+		self.numbering_key = get_numbering_key(
+			self.document_type, self.environment, self.company_tax_id, self.series, self.number
+		)
 
 	def copy_sales_invoice(self) -> None:
 		"""Company, customer, services and ISS of the invoice, in the currency of the company."""

@@ -13,6 +13,9 @@ msgstr "DF-e Brasil"
 msgid "BR Fiscal Document"
 msgstr "Documento Fiscal"
 
+msgid "Fiscal Documents"
+msgstr "Documentos Fiscais"
+
 msgid "BR Fiscal Document Item"
 msgstr "Item do Documento Fiscal"
 
@@ -57,9 +60,6 @@ msgstr "Classificação Tributária"
 
 msgid "Base"
 msgstr "Base de Cálculo"
-
-msgid "Fiscal Documents"
-msgstr "Documentos Fiscais"
 
 msgid "An NFS-e copies its data from the invoice on every save, until it is sent."
 msgstr "A NFS-e copia os dados da fatura a cada gravação, até ser enviada."
@@ -151,3 +151,165 @@ msgstr "Alíquota"
 
 msgid "The access key is already in the document {0}"
 msgstr "A chave de acesso já está no documento {0}"
+
+msgid "BR Issuing Settings"
+msgstr "Configuração de Emissão"
+
+msgid "Numbering and Authorization"
+msgstr "Numeração e Autorização"
+
+msgid "Numbering"
+msgstr "Numeração"
+
+msgid "Numbering Key"
+msgstr "Chave da Numeração"
+
+msgid "Issuing Provider"
+msgstr "Provedor"
+
+msgid "Next Number"
+msgstr "Próximo Número"
+
+msgid "Simulated"
+msgstr "Simulado"
+
+msgid "Simulated Answer"
+msgstr "Resposta Simulada"
+
+msgid "Authorize"
+msgstr "Autorizar"
+
+msgid "Reject"
+msgstr "Rejeitar"
+
+msgid "Not Received"
+msgstr "Não Recebido"
+
+msgid "Cancellation Requested"
+msgstr "Cancelamento Solicitado"
+
+msgid "Cancellation Refused"
+msgstr "Cancelamento Recusado"
+
+msgid "If the company already issues in another system, enter the number that follows its last one, or use another series."
+msgstr "Se a empresa já emite em outro sistema, informe o número seguinte ao último de lá, ou use outra série."
+
+msgid "The simulated provider answers without internet, only in the test environment."
+msgstr "O provedor simulado responde sem internet, só no ambiente de testes."
+
+msgid "No Answer: the provider receives the document, but the answer is lost. Not Received: the document does not reach the provider."
+msgstr "Sem Resposta: o provedor recebe o documento, mas a resposta se perde. Não Recebido: o documento não chega ao provedor."
+
+msgid "Query Situation"
+msgstr "Consultar Situação"
+
+msgid "Send Again"
+msgstr "Enviar Novamente"
+
+msgid "Cancel Fiscal Document"
+msgstr "Cancelar Documento Fiscal"
+
+msgid "From 15 to 255 characters. The Sales Invoice does not change."
+msgstr "De 15 a 255 caracteres. A fatura de venda não muda."
+
+msgid "The number comes with the sending of the document"
+msgstr "O número vem com o envio do documento"
+
+msgid "Invalid Number"
+msgstr "Número Inválido"
+
+msgid "A document that has a number keeps its company, type and environment. Create another one."
+msgstr "Um documento que já tem número mantém a empresa, o tipo e o ambiente. Crie outro."
+
+msgid "Document Already Numbered"
+msgstr "Documento Já Numerado"
+
+msgid "Create the {0} of {1} for {2} in the environment {3}"
+msgstr "Crie a {0} de {1} para {2} no ambiente {3}"
+
+msgid "Missing Issuing Settings"
+msgstr "Configuração de Emissão Ausente"
+
+msgid "Fill in the CNPJ of the company"
+msgstr "Preencha o CNPJ da empresa"
+
+msgid "Missing CNPJ"
+msgstr "CNPJ Ausente"
+
+msgid "The provider {0} does not work in the environment {1}"
+msgstr "O provedor {0} não funciona no ambiente {1}"
+
+msgid "Invalid Provider"
+msgstr "Provedor Inválido"
+
+msgid "Unknown provider: {0}"
+msgstr "Provedor desconhecido: {0}"
+
+msgid "The series of an {0} goes from 0 to {1}"
+msgstr "A série da {0} vai de 0 a {1}"
+
+msgid "Invalid Series"
+msgstr "Série Inválida"
+
+msgid "The number of an {0} goes from 1 to {1}"
+msgstr "O número da {0} vai de 1 a {1}"
+
+msgid "{0} has the same CNPJ and already uses the series {1}"
+msgstr "{0} tem o mesmo CNPJ e já usa a série {1}"
+
+msgid "Series Already Used"
+msgstr "Série Já Usada"
+
+msgid "The number {0} of the series {1} was already used. The next one is {2}."
+msgstr "O número {0} da série {1} já foi usado. O próximo é {2}."
+
+msgid "Number Already Used"
+msgstr "Número Já Usado"
+
+msgid "The series reached its last number. Use another one."
+msgstr "A série chegou ao último número. Use outra."
+
+msgid "Simulated answer: {0}"
+msgstr "Resposta simulada: {0}"
+
+msgid "Simulated refusal"
+msgstr "Recusa simulada"
+
+msgid "A document with status {0} is not queried"
+msgstr "Um documento com a situação {0} não é consultado"
+
+msgid "The reason must have from {0} to {1} characters"
+msgstr "O motivo deve ter de {0} a {1} caracteres"
+
+msgid "Invalid Reason"
+msgstr "Motivo Inválido"
+
+msgid "Only an authorized document is cancelled"
+msgstr "Só um documento autorizado é cancelado"
+
+msgid "Only an issued document is sent to a provider"
+msgstr "Só um documento emitido é enviado a um provedor"
+
+msgid "The document was not sent by a provider"
+msgstr "O documento não foi enviado por um provedor"
+
+msgid "The provider did not answer. Query the document before trying again."
+msgstr "O provedor não respondeu. Consulte o documento antes de tentar de novo."
+
+msgid "The provider did not receive the document. It can be sent again."
+msgstr "O provedor não recebeu o documento. Ele pode ser enviado de novo."
+
+msgid "The provider did not find the document"
+msgstr "O provedor não encontrou o documento"
+
+msgid "The document is authorized"
+msgstr "O documento está autorizado"
+
+msgid "The provider refused the document. See the events."
+msgstr "O provedor recusou o documento. Veja os eventos."
+
+msgid "The provider refused the cancellation. See the events."
+msgstr "O provedor recusou o cancelamento. Veja os eventos."
+
+msgid "The document is cancelled"
+msgstr "O documento está cancelado"

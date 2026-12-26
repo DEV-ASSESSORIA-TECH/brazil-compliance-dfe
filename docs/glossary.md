@@ -11,6 +11,10 @@ Termos brasileiros e o identificador usado no código. Registre o termo aqui ant
 | NF-e                     | `nfe`                | Nota Fiscal eletrônica, de produtos                                                       |
 | NFC-e                    | `nfce`               | Nota Fiscal de Consumidor eletrônica                                                      |
 | Documento fiscal         | `fiscal_document`    | Registro de uma NFS-e, NF-e ou NFC-e no app, emitida ou recebida                          |
+| Provedor                 | `provider`           | Serviço que recebe o documento e o autoriza ou rejeita, como a Sefin Nacional             |
+| Configuração de emissão  | `issuing_settings`   | Provedor, série e próximo número de uma empresa, por tipo e ambiente                      |
+| Série                    | `series`             | Sequência de números de um CNPJ, por tipo de documento e ambiente                         |
+| Número                   | `number`             | Posição do documento na série; na NFS-e, o número da DPS                                  |
 | CST                      | `cst`                | Código de Situação Tributária                                                             |
 | Classificação tributária | `tax_classification` | Código do IBS e da CBS de cada operação (cClassTrib)                                      |
 | Chave de acesso          | `access_key`         | Identificador nacional do documento autorizado                                            |

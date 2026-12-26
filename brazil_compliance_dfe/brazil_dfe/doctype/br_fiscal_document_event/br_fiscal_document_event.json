@@ -17,7 +17,7 @@
    "fieldname": "event",
    "fieldtype": "Select",
    "label": "Event",
-   "options": "Sent\nAuthorized\nRejected\nCancelled\nReplaced",
+   "options": "Sent\nNo Answer\nNot Found\nAuthorized\nRejected\nCancellation Requested\nCancellation Refused\nCancelled\nReplaced",
    "reqd": 1,
    "in_list_view": 1,
    "columns": 2
@@ -59,7 +59,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-26 12:00:00.000000",
+ "modified": "2026-12-26 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Brazil DFe",
  "name": "BR Fiscal Document Event",

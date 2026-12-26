@@ -1,0 +1,157 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "format:{company} - {document_type} - {environment}",
+ "creation": "2026-12-26 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "document_type",
+  "main_column",
+  "environment",
+  "numbering_section",
+  "series",
+  "numbering_column",
+  "next_number",
+  "provider_section",
+  "provider",
+  "provider_column",
+  "simulated_answer"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "link_filters": "[[\"Company\",\"country\",\"=\",\"Brazil\"]]"
+  },
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Select",
+   "label": "Document Type",
+   "options": "NFS-e\nNF-e\nNFC-e",
+   "default": "NFS-e",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "main_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "environment",
+   "fieldtype": "Select",
+   "label": "Environment",
+   "options": "Test\nProduction",
+   "default": "Test",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Documents of the test environment have no legal value."
+  },
+  {
+   "fieldname": "numbering_section",
+   "fieldtype": "Section Break",
+   "label": "Numbering"
+  },
+  {
+   "fieldname": "series",
+   "fieldtype": "Int",
+   "label": "Series",
+   "default": "1",
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "numbering_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "next_number",
+   "fieldtype": "Long Int",
+   "label": "Next Number",
+   "default": "1",
+   "reqd": 1,
+   "non_negative": 1,
+   "in_list_view": 1,
+   "description": "If the company already issues in another system, enter the number that follows its last one, or use another series."
+  },
+  {
+   "fieldname": "provider_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Select",
+   "label": "Issuing Provider",
+   "options": "Simulated",
+   "default": "Simulated",
+   "reqd": 1,
+   "description": "The simulated provider answers without internet, only in the test environment."
+  },
+  {
+   "fieldname": "provider_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "simulated_answer",
+   "fieldtype": "Select",
+   "label": "Simulated Answer",
+   "options": "Authorize\nReject\nNo Answer\nNot Received",
+   "default": "Authorize",
+   "depends_on": "eval:doc.provider == 'Simulated'",
+   "mandatory_depends_on": "eval:doc.provider == 'Simulated'",
+   "description": "No Answer: the provider receives the document, but the answer is lost. Not Received: the document does not reach the provider."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-26 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Brazil DFe",
+ "name": "BR Issuing Settings",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
