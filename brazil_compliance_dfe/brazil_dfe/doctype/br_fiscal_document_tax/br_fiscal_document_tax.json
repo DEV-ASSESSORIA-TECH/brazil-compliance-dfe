@@ -1,0 +1,90 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-26 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tax",
+  "withheld",
+  "cst",
+  "tax_classification",
+  "amounts_column",
+  "base",
+  "rate",
+  "amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "tax",
+   "fieldtype": "Select",
+   "label": "Tax",
+   "options": "ISS\nICMS\nICMS ST\nIPI\nPIS\nCOFINS\nIRRF\nCSLL\nINSS\nIBS Estadual\nIBS Municipal\nCBS\nIS",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "withheld",
+   "fieldtype": "Check",
+   "label": "Withheld",
+   "default": "0",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "The customer withholds the tax and pays it."
+  },
+  {
+   "fieldname": "cst",
+   "fieldtype": "Data",
+   "label": "CST",
+   "length": 3,
+   "description": "Tax situation code."
+  },
+  {
+   "fieldname": "tax_classification",
+   "fieldtype": "Data",
+   "label": "Tax Classification",
+   "length": 6,
+   "description": "Code of the IBS and CBS classification (cClassTrib)."
+  },
+  {
+   "fieldname": "amounts_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "base",
+   "fieldtype": "Currency",
+   "label": "Base",
+   "options": "Company:company:default_currency",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Percent",
+   "label": "Rate",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "Company:company:default_currency",
+   "in_list_view": 1,
+   "columns": 2
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-26 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Brazil DFe",
+ "name": "BR Fiscal Document Tax",
+ "owner": "Administrator",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "permissions": [],
+ "istable": 1,
+ "editable_grid": 1
+}

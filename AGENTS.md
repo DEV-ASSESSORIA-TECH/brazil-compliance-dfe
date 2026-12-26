@@ -1,6 +1,6 @@
 # Brazil Compliance DF-e Agent Guide
 
-Brazil Compliance DF-e is a Frappe app for Brazilian electronic fiscal documents in ERPNext: issue, receipt, events and storage. It requires Brazil Compliance (`erpnext_brazil`), which has the registration data, official tables and taxes. See the status in [README.md](README.md).
+Brazil Compliance DF-e is a Frappe app for Brazilian electronic fiscal documents in ERPNext: issue, receipt, events and storage. It requires Brazil Compliance (`brazil_compliance`), which has the registration data, official tables and taxes. See the status in [README.md](README.md).
 
 Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian terms and their code identifiers are in [docs/glossary.md](docs/glossary.md) and in the glossary of Brazil Compliance. Follow both.
 
@@ -9,7 +9,9 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance_dfe/hooks.py`: app hooks and required apps.
 - `brazil_compliance_dfe/manifests/`: custom fields, applied by frappe_provisioning. No field is declared yet.
 - `brazil_compliance_dfe/provisioning.py`: applies this app's manifests on install and migrate. frappe_provisioning is an embedded Python dependency, not a required app. See `docs/provisioning.md`.
-- `brazil_compliance_dfe/brazil_dfe/`: the app's single Frappe module.
+- `brazil_compliance_dfe/brazil_dfe/`: the app's single Frappe module. It has no menu of its own: `code_only_modules` in `hooks.py` sends it to the BR sidebar of Brazil Compliance, where the menu items of new DocTypes are added.
+- `brazil_compliance_dfe/brazil_dfe/doctype/br_fiscal_document/`: central record of issued and received documents. Its status changes only through `set_status`, and its content is frozen after it is sent. See `docs/fiscal-document.md`.
+- `brazil_compliance_dfe/dashboards.py`: fiscal documents in the connections of the Sales Invoice.
 - `brazil_compliance_dfe/locale/pt_BR.po`: pt-BR translations of the app's strings and field labels.
 - `brazil_compliance_dfe/tests/`: tests.
 - `brazil_compliance_dfe/patches.txt`: data migrations, run on `bench migrate`.

@@ -5,11 +5,18 @@ app_description = "Brazilian electronic fiscal documents for ERPNext"
 app_email = "contato@assessoriatech.com"
 app_license = "apache-2.0"
 
-# By its app name, erpnext_brazil: Frappe would read "owner/brazil-compliance" as an app called "brazil-compliance".
-required_apps = ["frappe/erpnext", "erpnext_brazil"]
+# By its app name, brazil_compliance: Frappe would read "owner/brazil-compliance" as an app called "brazil-compliance".
+required_apps = ["frappe/erpnext", "brazil_compliance"]
 
 # frappe_provisioning is a Python dependency (pyproject.toml), not a required app.
 after_install = "brazil_compliance_dfe.provisioning.apply"
 after_migrate = "brazil_compliance_dfe.provisioning.apply"
 
 provisioning_manifests = ["manifests"]
+
+# The navigation is in the BR menu of Brazil Compliance: without this, the module gets a desk of its own.
+code_only_modules = {"Brazil DFe": ["Brazil"]}
+
+override_doctype_dashboards = {
+	"Sales Invoice": "brazil_compliance_dfe.dashboards.get_sales_invoice_dashboard"
+}

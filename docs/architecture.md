@@ -9,7 +9,7 @@ flowchart LR
     provisioning["provisioning.py"]
     manifests["manifests/*.json"]
   end
-  brazil["erpnext_brazil<br/>cadastros e impostos"]
+  brazil["brazil_compliance<br/>cadastros e impostos"]
   erpnext["erpnext"]
   fp["frappe-provisioning<br/>(dependência Python)"]
   site[("Site")]
@@ -24,14 +24,15 @@ flowchart LR
 
 ## Componentes
 
-| Arquivo                                 | Responsabilidade                                                                           | Documentação                       |
-| --------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------- |
-| `brazil_compliance_dfe/hooks.py`        | Declara os apps exigidos, os hooks de instalação e migração e `provisioning_manifests`.    | —                                  |
-| `brazil_compliance_dfe/provisioning.py` | Aplica os manifestos do app, com lock, commit e rollback.                                  | [Provisionamento](provisioning.md) |
-| `brazil_compliance_dfe/manifests/`      | Declara os campos que o app acrescenta a DocTypes do ERPNext. Nenhum campo está declarado. | [Provisionamento](provisioning.md) |
-| `brazil_compliance_dfe/brazil_dfe/`     | Módulo Frappe do app, para os seus DocTypes.                                               | —                                  |
-| `brazil_compliance_dfe/locale/pt_BR.po` | Traduz os textos do app.                                                                   | —                                  |
-| `brazil_compliance_dfe/patches.txt`     | Migrações de dados, rodadas no `bench migrate`.                                            | —                                  |
+| Arquivo                                 | Responsabilidade                                                                                                     | Documentação                           |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `brazil_compliance_dfe/hooks.py`        | Declara os apps exigidos, os hooks de instalação e migração e `provisioning_manifests`.                              | —                                      |
+| `brazil_compliance_dfe/provisioning.py` | Aplica os manifestos do app, com lock, commit e rollback.                                                            | [Provisionamento](provisioning.md)     |
+| `brazil_compliance_dfe/manifests/`      | Declara os campos que o app acrescenta a DocTypes do ERPNext. Nenhum campo está declarado.                           | [Provisionamento](provisioning.md)     |
+| `brazil_compliance_dfe/brazil_dfe/`     | Módulo Frappe do app. `BR Fiscal Document` é o registro central. As telas abrem no menu **BR** do Brazil Compliance. | [Documento fiscal](fiscal-document.md) |
+| `brazil_compliance_dfe/locale/pt_BR.po` | Traduz os textos do app.                                                                                             | —                                      |
+| `brazil_compliance_dfe/patches.txt`     | Migrações de dados, rodadas no `bench migrate`.                                                                      | —                                      |
+| `brazil_compliance_dfe/dashboards.py`   | Mostra os documentos fiscais nas conexões da Sales Invoice.                                                          | [Documento fiscal](fiscal-document.md) |
 
 ## Princípios
 

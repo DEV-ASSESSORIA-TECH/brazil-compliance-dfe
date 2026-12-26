@@ -213,7 +213,7 @@ jobs:
       MODE: ${{ matrix.mode }}
       FRAPPE_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.66.0' }}
       ERPNEXT_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.63.0' }}
-      BRAZIL_COMPLIANCE_REF: ${{ github.event_name == 'schedule' && 'main' || 'v0.11.0' }}
+      BRAZIL_COMPLIANCE_REF: ${{ github.event_name == 'schedule' && 'main' || 'v0.12.0' }}
       PROVISIONING_APP_REF: v0.6.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -257,7 +257,7 @@ jobs:
           if [ "$MODE" = app ]; then
             bench --site test_site install-app frappe_provisioning
           fi
-          # Also installs erpnext_brazil, from required_apps.
+          # Also installs brazil_compliance, from required_apps.
           bench --site test_site install-app brazil_compliance_dfe
           bench --site test_site migrate
       - name: Check the provisioning mode

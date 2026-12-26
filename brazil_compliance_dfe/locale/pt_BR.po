@@ -9,3 +9,145 @@ msgstr ""
 #. Name of the module
 msgid "Brazil DFe"
 msgstr "DF-e Brasil"
+
+msgid "BR Fiscal Document"
+msgstr "Documento Fiscal"
+
+msgid "BR Fiscal Document Item"
+msgstr "Item do Documento Fiscal"
+
+msgid "BR Fiscal Document Tax"
+msgstr "Tributo do Documento Fiscal"
+
+msgid "BR Fiscal Document Event"
+msgstr "Evento do Documento Fiscal"
+
+msgid "Direction"
+msgstr "Sentido"
+
+msgid "Environment"
+msgstr "Ambiente"
+
+msgid "Test"
+msgstr "Testes"
+
+msgid "Replaced"
+msgstr "Substituído"
+
+msgid "Authorized At"
+msgstr "Autorizado em"
+
+msgid "Parties"
+msgstr "Partes"
+
+msgid "Company Legal Name"
+msgstr "Razão Social da Empresa"
+
+msgid "Party Tax ID"
+msgstr "CPF ou CNPJ do Parceiro"
+
+msgid "Withheld"
+msgstr "Retido"
+
+msgid "CST"
+msgstr "CST"
+
+msgid "Tax Classification"
+msgstr "Classificação Tributária"
+
+msgid "Base"
+msgstr "Base de Cálculo"
+
+msgid "Fiscal Documents"
+msgstr "Documentos Fiscais"
+
+msgid "An NFS-e copies its data from the invoice on every save, until it is sent."
+msgstr "A NFS-e copia os dados da fatura a cada gravação, até ser enviada."
+
+msgid "Documents of the test environment have no legal value."
+msgstr "Documentos do ambiente de testes não têm valor jurídico."
+
+msgid "The customer withholds the tax and pays it."
+msgstr "O tomador retém o tributo e o recolhe."
+
+msgid "Tax situation code."
+msgstr "Código de situação tributária."
+
+msgid "Code of the IBS and CBS classification (cClassTrib)."
+msgstr "Código de classificação do IBS e da CBS (cClassTrib)."
+
+msgid "Code of the answer, as the provider sent it."
+msgstr "Código da resposta, como o provedor enviou."
+
+msgid "A document with status {0} cannot change to {1}"
+msgstr "Um documento com a situação {0} não pode passar para {1}"
+
+msgid "Invalid Status"
+msgstr "Situação Inválida"
+
+msgid "The status is not changed by hand"
+msgstr "A situação não é alterada manualmente"
+
+msgid "A document with status {0} cannot be changed"
+msgstr "Um documento com a situação {0} não pode ser alterado"
+
+msgid "Document Already Sent"
+msgstr "Documento Já Enviado"
+
+msgid "The access key comes with the authorization of the document"
+msgstr "A chave de acesso vem com a autorização do documento"
+
+msgid "Invalid Access Key"
+msgstr "Chave de Acesso Inválida"
+
+msgid "{0} is not a company in Brazil"
+msgstr "{0} não é uma empresa no Brasil"
+
+msgid "Add the items before sending the document"
+msgstr "Inclua os itens antes de enviar o documento"
+
+msgid "Missing Items"
+msgstr "Itens Ausentes"
+
+msgid "Only an issued NFS-e comes from a Sales Invoice"
+msgstr "Só uma NFS-e emitida vem de uma Fatura de Venda"
+
+msgid "{0} must be submitted, and not be a return or an opening invoice"
+msgstr "{0} deve estar enviada e não pode ser devolução nem fatura de abertura"
+
+msgid "Invalid Sales Invoice"
+msgstr "Fatura de Venda Inválida"
+
+msgid "An NFS-e has exactly one national tax code, and {0} has {1}"
+msgstr "Uma NFS-e tem exatamente um código de tributação nacional, e {0} tem {1}"
+
+msgid "{0} already has the document {1}"
+msgstr "{0} já tem o documento {1}"
+
+msgid "Duplicate Fiscal Document"
+msgstr "Documento Fiscal Duplicado"
+
+msgid "Enter the access key"
+msgstr "Informe a chave de acesso"
+
+msgid "Missing Access Key"
+msgstr "Chave de Acesso Ausente"
+
+msgid "{0} is not an access key of an {1}"
+msgstr "{0} não é uma chave de acesso de {1}"
+
+msgid "A document with status {0} cannot be deleted"
+msgstr "Um documento com a situação {0} não pode ser excluído"
+
+#. Label of the amount for each unit
+msgctxt "BR Fiscal Document Item"
+msgid "Rate"
+msgstr "Valor Unitário"
+
+#. Label of the percentage
+msgctxt "BR Fiscal Document Tax"
+msgid "Rate"
+msgstr "Alíquota"
+
+msgid "The access key is already in the document {0}"
+msgstr "A chave de acesso já está no documento {0}"
