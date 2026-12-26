@@ -46,6 +46,9 @@ function add_provider_buttons(frm) {
 		}
 		// The server queries before sending again.
 		frm.add_custom_button(__("Send Again"), () => call("issue"));
+	} else if (provider && status === "Cancelled" && frm.doc.__onload.can_query) {
+		// Only to bring an XML that could not be saved.
+		frm.add_custom_button(__("Query Situation"), () => call("query"));
 	} else if (provider && status === "Authorized") {
 		frm.add_custom_button(__("Query Situation"), () => call("query"));
 		frm.add_custom_button(__("Cancel Fiscal Document"), () =>

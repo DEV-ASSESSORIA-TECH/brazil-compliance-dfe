@@ -179,7 +179,7 @@ def notify_sender(doc) -> None:
 def query(name: str) -> str:
 	"""Ask the provider for the situation of a document that was sent."""
 	doc = load(name)
-	if doc.status not in ("Pending", "Authorized"):
+	if doc.status not in ("Pending", "Authorized") and not doc.is_file_missing():
 		frappe.throw(
 			_("A document with status {0} is not queried").format(frappe.bold(_(doc.status))),
 			title=_("Invalid Status"),
@@ -307,7 +307,12 @@ def record_with_files(doc, answer: Answer) -> None:
 	attached, failed = attach_files(doc, answer)
 	if attached and not doc.next_attempt_at:
 		doc.settle()
-	record(doc, answer)
+	if doc.status != "Cancelled":
+		record(doc, answer)
+	elif attached and not failed:
+		notify(_("The files were saved"), "green")
+	elif not failed:
+		notify(_("The provider did not return the missing files"), "orange")
 	if failed:
 		doc.settle(_("The files could not be saved. Query the document to try again."), needs_attention=True)
 	if attached or failed:

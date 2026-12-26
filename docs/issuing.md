@@ -67,7 +67,9 @@ O XML autorizado e o PDF ficam na seção **Arquivos** do documento. O XML do ca
 
 - Os arquivos são privados: só os abre quem pode ler o documento.
 - Eles não podem ser alterados, excluídos nem publicados. Uma consulta que devolva outro XML não troca o original.
-- Se o disco falhar, o documento continua **Autorizado**, marcado com **Requer atenção**. **Consultar Situação** busca os arquivos de novo.
+- Se o disco falhar, o documento mantém a situação, **Autorizado** ou **Cancelado**, e é marcado com **Requer atenção**. **Consultar Situação** busca os arquivos de novo.
+
+Num documento cancelado, esse botão só aparece se faltar um dos XML.
 
 Os arquivos do provedor simulado são fictícios: o XML não segue o leiaute oficial, e o PDF traz "sem valor fiscal".
 

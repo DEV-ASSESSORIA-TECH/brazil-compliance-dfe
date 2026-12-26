@@ -57,7 +57,7 @@ class BRFiscalDocument(Document):
 	def onload(self):
 		"""Whether the form shows the buttons that talk to the provider."""
 		self.set_onload("can_issue", self.direction == "Issued" and is_available(self))
-		self.set_onload("can_query", self.status == "Authorized" or self.is_answer_missing())
+		self.set_onload("can_query", self.can_be_queried())
 
 	def set_status(
 		self,
@@ -133,6 +133,13 @@ class BRFiscalDocument(Document):
 			if row.event not in ("No Answer", "Failed"):
 				return row.event in ("Sent", "Cancellation Requested")
 		return False
+
+	def is_file_missing(self) -> bool:
+		"""Whether a cancelled document lacks one of its XML, which a query can still bring."""
+		return self.status == "Cancelled" and not (self.xml_file and self.cancellation_xml_file)
+
+	def can_be_queried(self) -> bool:
+		return self.status == "Authorized" or self.is_answer_missing() or self.is_file_missing()
 
 	def save_status(self) -> None:
 		self.flags.changing_status = True

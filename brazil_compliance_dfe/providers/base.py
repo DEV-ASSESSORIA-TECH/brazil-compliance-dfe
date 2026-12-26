@@ -24,8 +24,9 @@ class Answer:
 	authorized_at: datetime | None = None
 	code: str | None = None
 	message: str | None = None
-	# As received, byte by byte: the authorized document, or the event in a cancellation.
+	# As received, byte by byte. A query of a cancelled document brings both.
 	xml: bytes | None = None
+	cancellation_xml: bytes | None = None
 	pdf: bytes | None = None
 
 

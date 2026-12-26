@@ -27,6 +27,8 @@ class SimulatedProvider(Provider):
 		return self.answer(self.authorized(doc))
 
 	def query(self, doc) -> Answer:
+		if doc.status == "Cancelled":
+			return self.cancelled(doc)
 		received = self.settings.simulated_answer != "Not Received"
 		if doc.status == "Authorized":
 			# The request without an answer is the one of the cancellation.
@@ -53,7 +55,13 @@ class SimulatedProvider(Provider):
 		return Answer(AUTHORIZED, access_key=key, xml=make_xml("document", doc, key), pdf=make_pdf(doc, key))
 
 	def cancelled(self, doc) -> Answer:
-		return Answer(CANCELLED, xml=make_xml("cancellation", doc, get_access_key(doc)))
+		authorized = self.authorized(doc)
+		return Answer(
+			CANCELLED,
+			xml=authorized.xml,
+			pdf=authorized.pdf,
+			cancellation_xml=make_xml("cancellation", doc, authorized.access_key),
+		)
 
 
 def get_access_key(doc) -> str:

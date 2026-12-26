@@ -25,12 +25,11 @@ FROZEN = (
 
 def get_missing_files(doc, answer: Answer) -> dict[str, bytes]:
 	"""Files of the answer that the document does not have. One that it has is never replaced."""
-	if answer.status == AUTHORIZED:
+	files = {}
+	if answer.status in (AUTHORIZED, CANCELLED):
 		files = {"xml_file": answer.xml, "pdf_file": answer.pdf}
-	elif answer.status == CANCELLED:
-		files = {"cancellation_xml_file": answer.xml}
-	else:
-		files = {}
+	if answer.status == CANCELLED:
+		files["cancellation_xml_file"] = answer.cancellation_xml
 	return {field: content for field, content in files.items() if content and not doc.get(field)}
 
 

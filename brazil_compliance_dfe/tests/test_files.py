@@ -6,7 +6,7 @@ import frappe
 from pypdf import PdfReader
 
 from brazil_compliance_dfe import files, issuing
-from brazil_compliance_dfe.providers.base import AUTHORIZED, Answer, NoAnswer
+from brazil_compliance_dfe.providers.base import AUTHORIZED, CANCELLED, Answer, NoAnswer
 from brazil_compliance_dfe.providers.simulated import SimulatedProvider, get_access_key, make_pdf, make_xml
 from brazil_compliance_dfe.tests.utils import FiscalTestCase
 
@@ -103,6 +103,25 @@ class TestFiles(FiscalTestCase):
 		self.doc.reload()
 		self.assertTrue(self.doc.xml_file)
 		self.assertFalse(self.doc.needs_attention or self.doc.last_error)
+
+	def test_query_brings_the_missing_xml_of_a_cancelled_document(self):
+		with patch.object(files, "create_file", side_effect=OSError("disk full")):
+			self.send()
+			self.assertEqual(issuing.cancel(self.doc.name, "Service was not provided"), "Cancelled")
+		self.doc.reload()
+		self.assertTrue(self.doc.needs_attention)
+		self.doc.run_method("onload")
+		self.assertTrue(self.doc.get_onload("can_query"))
+		events = len(self.doc.events)
+		with patch.object(SimulatedProvider, "query", return_value=Answer(CANCELLED)):
+			issuing.query(self.doc.name)
+		self.assertTrue(self.doc.reload().needs_attention)
+
+		self.assertEqual(issuing.query(self.doc.name), "Cancelled")
+		self.doc.reload()
+		self.assertTrue(self.doc.xml_file and self.doc.pdf_file and self.doc.cancellation_xml_file)
+		self.assertEqual((self.doc.needs_attention, len(self.doc.events)), (0, events))
+		self.assertRefused("is not queried", issuing.query, self.doc.name)
 
 	def test_file_that_is_found_by_the_query(self):
 		with patch.object(SimulatedProvider, "issue", side_effect=NoAnswer):
