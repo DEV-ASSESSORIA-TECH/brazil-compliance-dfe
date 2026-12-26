@@ -19,6 +19,12 @@
   "authorization_column",
   "authorized_at",
   "provider",
+  "queue_section",
+  "needs_attention",
+  "attempts",
+  "next_attempt_at",
+  "queue_column",
+  "last_error",
   "parties_section",
   "company_legal_name",
   "company_tax_id",
@@ -158,6 +164,51 @@
    "options": "\nSimulated"
   },
   {
+   "depends_on": "eval:doc.next_attempt_at || doc.needs_attention",
+   "fieldname": "queue_section",
+   "fieldtype": "Section Break",
+   "label": "Sending Queue"
+  },
+  {
+   "default": "0",
+   "depends_on": "needs_attention",
+   "fieldname": "needs_attention",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Needs Attention",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "attempts",
+   "fieldname": "attempts",
+   "fieldtype": "Int",
+   "label": "Failed Attempts",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "next_attempt_at",
+   "fieldname": "next_attempt_at",
+   "fieldtype": "Datetime",
+   "label": "Next Attempt",
+   "no_copy": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "queue_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "last_error",
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last Error",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "parties_section",
    "fieldtype": "Section Break",
    "label": "Parties"
@@ -263,7 +314,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-26 19:00:00.000000",
+ "modified": "2026-12-26 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Brazil DFe",
  "name": "BR Fiscal Document",

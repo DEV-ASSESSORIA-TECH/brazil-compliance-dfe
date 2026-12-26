@@ -3,21 +3,25 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests import UnitTestCase
+from frappe.utils import add_to_date, now_datetime
 
 from brazil_compliance_dfe import issuing
 from brazil_compliance_dfe.brazil_dfe.doctype.br_fiscal_document.br_fiscal_document import (
 	ACCESS_KEYS,
+	RETRY_DELAYS,
 	BRFiscalDocument,
 )
 from brazil_compliance_dfe.brazil_dfe.doctype.br_issuing_settings.br_issuing_settings import (
 	BRIssuingSettings,
 )
 from brazil_compliance_dfe.providers import PROVIDERS
-from brazil_compliance_dfe.providers.base import AUTHORIZED, NOT_FOUND, Answer, NoAnswer
+from brazil_compliance_dfe.providers.base import AUTHORIZED, NOT_FOUND, REJECTED, Answer, NoAnswer
 from brazil_compliance_dfe.providers.simulated import SimulatedProvider, get_access_key
 from brazil_compliance_dfe.tests.utils import NFSE_KEY, FiscalTestCase
 
 REASON = "Service was not provided"
+# The tests replace it, to run the job themselves.
+ENQUEUE_PROCESS = issuing.enqueue_process
 
 
 def reserve_only(settings):
@@ -170,10 +174,31 @@ class TestIssuing(FiscalTestCase):
 		patcher = patch.object(frappe.local.db, "commit", lambda: self.committed.append(self.saved_status()))
 		patcher.start()
 		self.addCleanup(patcher.stop)
+		patcher = patch.object(issuing, "enqueue_process")
+		self.enqueue = patcher.start()
+		self.addCleanup(patcher.stop)
 		self.doc = self.new_document()
 
 	def saved_status(self):
-		return frappe.db.get_value("BR Fiscal Document", self.doc.name, ["status", "number"])
+		doc = frappe.get_doc("BR Fiscal Document", self.doc.name)
+		return doc.status, doc.number, doc.events[-1].event if doc.events else None
+
+	def process(self):
+		"""Run the job as if the next attempt were due, unless there is none."""
+		if self.doc.reload().next_attempt_at:
+			self.doc.db_set("next_attempt_at", "2026-01-01", update_modified=False)
+		issuing.process(self.doc.name)
+		return self.doc.reload().status
+
+	def send(self):
+		"""Send and make the first attempt."""
+		self.assertEqual(issuing.issue(self.doc.name), "Pending")
+		return self.process()
+
+	def notifications(self):
+		return frappe.get_all(
+			"Notification Log", {"document_name": self.doc.name}, ["for_user", "subject"], order_by="creation"
+		)
 
 	def answer(self, answer):
 		self.settings.reload().simulated_answer = answer
@@ -208,66 +233,182 @@ class TestIssuing(FiscalTestCase):
 		self.addCleanup(patcher.stop)
 
 	def test_authorized(self):
-		self.assertEqual(issuing.issue(self.doc.name), "Authorized")
-		self.assertEqual(self.events(), ["Sent", "Authorized"])
+		self.assertEqual(self.send(), "Authorized")
+		self.assertEqual(self.events(), ["Queued", "Sent", "Authorized"])
 		self.assertEqual(self.doc.access_key, get_access_key(self.doc))
-		# The number was saved before the call.
-		self.assertEqual(self.committed, [("Pending", 1)])
+		self.assertIsNone(self.doc.next_attempt_at)
+		# The number, and that it will be sent, were saved before the call.
+		self.assertIn(("Pending", 1, "Sent"), self.committed)
 		self.assertRefused("cannot change to", issuing.issue, self.doc.name)
+
+	def test_sending_only_puts_in_the_queue(self):
+		self.provider()
+		issuing.issue(self.doc.name)
+		self.assertEqual(self.saved_status(), ("Pending", 1, "Queued"))
+		self.enqueue.assert_called_once_with(self.doc.name)
+		self.assertEqual(self.calls, [])
+		self.assertRefused("still in the queue", issuing.query, self.doc.name)
 
 	def test_rejected_and_corrected(self):
 		self.answer("Reject")
-		self.assertEqual(issuing.issue(self.doc.name), "Rejected")
-		self.assertEqual(self.doc.reload().events[-1].code, "SIM001")
+		self.assertEqual(self.send(), "Rejected")
+		self.assertEqual(self.doc.events[-1].code, "SIM001")
+		self.assertEqual(self.doc.needs_attention, 1)
+		self.assertEqual(self.doc.last_error, self.doc.events[-1].message)
+		# A refusal is not tried again.
+		self.assertIsNone(self.doc.next_attempt_at)
 		self.answer("Authorize")
-		self.assertEqual(issuing.issue(self.doc.name), "Authorized")
-		self.assertEqual(self.doc.reload().number, 1)
+		self.assertEqual(self.send(), "Authorized")
+		self.assertEqual((self.doc.number, self.doc.needs_attention, self.doc.last_error), (1, 0, None))
 
 	def test_lost_answer_is_solved_by_the_query(self):
 		self.answer("No Answer")
-		self.assertEqual(issuing.issue(self.doc.name), "Pending")
+		self.assertEqual(self.send(), "Pending")
 		self.assertEqual(issuing.query(self.doc.name), "Authorized")
-		self.assertEqual(self.events(), ["Sent", "No Answer", "Authorized"])
+		self.assertEqual(self.events(), ["Queued", "Sent", "No Answer", "Authorized"])
 
 	def test_sends_again_only_what_was_not_received(self):
 		self.provider(
 			issue=[NoAnswer(), Answer(AUTHORIZED, access_key=NFSE_KEY)],
 			query=[NoAnswer(), Answer(NOT_FOUND)],
 		)
-		issuing.issue(self.doc.name)
-		self.assertEqual(issuing.issue(self.doc.name), "Pending")
+		self.send()
+		self.assertEqual(self.process(), "Pending")
 		self.assertEqual(self.calls, ["issue", "query"])
-		self.assertEqual(issuing.issue(self.doc.name), "Authorized")
+		# By hand, it is the same as by the queue.
+		self.assertEqual(self.send(), "Authorized")
 		self.assertEqual(self.calls, ["issue", "query", "query", "issue"])
-		self.assertEqual(self.events(), ["Sent", "No Answer", "No Answer", "Not Found", "Sent", "Authorized"])
+		self.assertEqual(
+			self.events(), ["Queued", "Sent", "No Answer", "No Answer", "Not Found", "Sent", "Authorized"]
+		)
 		self.assertEqual(self.doc.number, 1)
 
 	def test_received_document_is_not_sent_again(self):
 		self.provider(issue=[NoAnswer()], query=[Answer(AUTHORIZED, access_key=NFSE_KEY)])
-		issuing.issue(self.doc.name)
-		self.assertEqual(issuing.issue(self.doc.name), "Authorized")
+		self.send()
+		self.assertEqual(self.process(), "Authorized")
 		self.assertEqual(self.calls, ["issue", "query"])
 
-	def test_failure_of_the_provider_leaves_the_document_pending(self):
-		self.provider(issue=[RuntimeError("bug")])
-		with self.assertRaises(RuntimeError):
-			issuing.issue(self.doc.name)
-		self.assertEqual(self.committed, [("Pending", 1)])
+	def test_attempts_are_spaced_and_end(self):
+		self.answer("Not Received")
+		issuing.issue(self.doc.name)
+		for number, delay in enumerate(RETRY_DELAYS, start=1):
+			self.assertEqual(self.process(), "Pending")
+			self.assertEqual((self.doc.attempts, self.doc.needs_attention), (number, 0))
+			minutes = (self.doc.next_attempt_at - now_datetime()).total_seconds() / 60
+			self.assertAlmostEqual(minutes, delay, delta=0.5)
+		self.assertEqual(self.notifications(), [])
+		self.assertEqual(self.process(), "Pending")
+		self.assertEqual((self.doc.needs_attention, self.doc.next_attempt_at), (1, None))
+		self.assertEqual(self.doc.last_error, self.doc.events[-1].message)
+		self.assertEqual([row.for_user for row in self.notifications()], ["Administrator"])
+		# Without a next attempt, the job does nothing.
+		events = self.events()
+		self.process()
+		self.assertEqual(self.events(), events)
+		self.answer("Authorize")
+		self.assertEqual(self.send(), "Authorized")
+		self.assertEqual((self.doc.needs_attention, self.doc.number), (0, 1))
+
+	def test_query_by_another_user_notifies_the_sender(self):
+		self.provider(issue=[NoAnswer()], query=[Answer(REJECTED, message="<img src=x onerror=alert(1)>")])
+		self.send()
+		with patch.object(issuing, "get_sender", return_value="Guest"):
+			self.assertEqual(issuing.query(self.doc.name), "Rejected")
+		(notification,) = self.notifications()
+		self.assertEqual(notification.for_user, "Guest")
+		self.assertNotIn("<img", notification.subject)
+
+	def test_query_by_the_sender_does_not_notify(self):
+		self.provider(issue=[NoAnswer()], query=[Answer(REJECTED)])
+		self.send()
+		issuing.query(self.doc.name)
+		self.assertEqual(self.notifications(), [])
+
+	def test_new_document_is_not_in_the_queue(self):
+		doc = self.new_document(next_attempt_at="2026-01-01", attempts=3, needs_attention=1, last_error="x")
+		doc.reload()
+		self.assertEqual(
+			(doc.next_attempt_at, doc.attempts, doc.needs_attention, doc.last_error), (None, 0, 0, None)
+		)
+
+	def test_repeated_job_does_nothing(self):
+		self.provider(issue=[NoAnswer()])
+		self.send()
+		# The next attempt is not due yet.
+		issuing.process(self.doc.name)
+		self.assertEqual(self.calls, ["issue"])
+
+	def test_crash_before_the_call_sends_without_a_query(self):
+		self.provider(issue=[Answer(AUTHORIZED, access_key=NFSE_KEY)])
+		issuing.issue(self.doc.name)
+		# The job was lost: only the schedule finds the document.
+		self.assertEqual(self.process(), "Authorized")
+		self.assertEqual(self.calls, ["issue"])
+
+	def test_crash_after_the_call_queries_first(self):
+		self.provider(query=[Answer(AUTHORIZED, access_key=NFSE_KEY)])
+		issuing.issue(self.doc.name)
+		# The process ended after this commit, maybe during the call.
+		self.doc.reload().record_event("Sent")
+		self.assertEqual(self.process(), "Authorized")
+		self.assertEqual(self.calls, ["query"])
+
+	def test_unexpected_error(self):
+		self.provider(
+			issue=[RuntimeError("secret of the request")], query=[Answer(AUTHORIZED, access_key=NFSE_KEY)]
+		)
+		with patch.object(frappe.local.db, "rollback"):
+			self.assertEqual(self.send(), "Pending")
+		self.assertEqual(self.events(), ["Queued", "Sent", "Failed"])
+		self.assertIn("RuntimeError", self.doc.last_error)
+		self.assertNotIn("secret", self.doc.last_error)
+		self.assertEqual(self.doc.attempts, 1)
+		self.assertTrue(frappe.db.exists("Error Log", {"reference_name": self.doc.name}))
+		# The provider may have received it.
+		self.assertEqual(self.process(), "Authorized")
+		self.assertEqual(self.calls, ["issue", "query"])
+
+	def test_only_due_documents_get_a_job(self):
+		later, idle = self.new_document(), self.new_document()
+		issuing.issue(self.doc.name)
+		issuing.issue(later.name)
+		later.reload().db_set("next_attempt_at", add_to_date(now_datetime(), minutes=5))
+		self.enqueue.reset_mock()
+		issuing.enqueue_due()
+		names = [call.args[0] for call in self.enqueue.call_args_list]
+		self.assertIn(self.doc.name, names)
+		self.assertNotIn(later.name, names)
+		self.assertNotIn(idle.name, names)
+
+	def test_batch_does_not_stop_at_a_refused_document(self):
+		second, sent = self.new_document(), self.new_document()
+		sent.set_status("Pending")
+		sent.set_status("Authorized", access_key=NFSE_KEY)
+		with patch.object(frappe.local.db, "rollback"):
+			result = issuing.issue_many(frappe.as_json([self.doc.name, sent.name, second.name]))
+		self.assertEqual((result["queued"], list(result["errors"])), (2, [sent.name]))
+		self.assertIn("cannot change to", result["errors"][sent.name])
+		self.assertEqual([self.doc.reload().status, second.reload().status], ["Pending"] * 2)
+		self.assertRefused("up to 500", issuing.issue_many, ["x"] * 501)
 
 	def test_request_that_lost_the_turn_does_not_call_the_provider(self):
 		self.provider(issue=[])
+		issuing.issue(self.doc.name)
 
 		def commit():
-			# Another request locks the document between the commit and the lock of this one.
-			frappe.get_doc(self.doc.doctype, self.doc.name).record_event("No Answer")
+			# Another job locks the document between the commit and the lock of this one.
+			doc = frappe.get_doc(self.doc.doctype, self.doc.name)
+			if doc.events[-1].event == "Sent":
+				doc.record_event("No Answer")
 
 		with patch.object(frappe.local.db, "commit", commit):
-			self.assertEqual(issuing.issue(self.doc.name), "Pending")
+			self.assertEqual(self.process(), "Pending")
 		self.assertEqual(self.calls, [])
 
 	def test_discarded_answer_does_not_send_again(self):
 		self.provider(issue=[NoAnswer()], query=[Answer(NOT_FOUND)])
-		issuing.issue(self.doc.name)
+		self.send()
 		record_event = BRFiscalDocument.record_event
 
 		def deadlock(doc, event, *args, **details):
@@ -283,9 +424,9 @@ class TestIssuing(FiscalTestCase):
 			patch.object(BRFiscalDocument, "record_event", deadlock),
 			patch.object(frappe.local.db, "rollback", authorize),
 		):
-			self.assertEqual(issuing.issue(self.doc.name), "Authorized")
+			self.assertEqual(self.process(), "Authorized")
 		self.assertEqual(self.calls, ["issue", "query"])
-		self.assertEqual(self.events(), ["Sent", "No Answer", "Authorized"])
+		self.assertEqual(self.events(), ["Queued", "Sent", "No Answer", "Authorized"])
 
 	def test_deadlock_repeats_only_the_saving(self):
 		self.provider(issue=[Answer(AUTHORIZED, access_key=NFSE_KEY)])
@@ -300,39 +441,72 @@ class TestIssuing(FiscalTestCase):
 			patch.object(BRFiscalDocument, "set_status", fail_twice),
 			patch.object(frappe.local.db, "rollback"),
 		):
-			self.assertEqual(issuing.issue(self.doc.name), "Authorized")
+			self.assertEqual(self.send(), "Authorized")
 		self.assertEqual((failures, self.calls), ([], ["issue"]))
-		self.assertEqual(self.events(), ["Sent", "Authorized"])
+		self.assertEqual(self.events(), ["Queued", "Sent", "Authorized"])
 
 	def test_cancelled(self):
-		issuing.issue(self.doc.name)
+		self.send()
 		self.assertRefused("from 15 to 255 characters", issuing.cancel, self.doc.name, " short   reason ")
 		self.assertEqual(issuing.cancel(self.doc.name, REASON), "Cancelled")
 		self.assertEqual(self.events()[-2:], ["Cancellation Requested", "Cancelled"])
 		self.assertEqual(self.doc.events[-2].message, REASON)
+		self.assertIsNone(self.doc.next_attempt_at)
 		self.assertRefused("Only an authorized document", issuing.cancel, self.doc.name, REASON)
 
 	def test_refused_cancellation_keeps_the_document_authorized(self):
-		issuing.issue(self.doc.name)
+		self.send()
 		self.answer("Reject")
 		self.assertEqual(issuing.cancel(self.doc.name, REASON), "Authorized")
 		self.assertEqual(self.events()[-1], "Cancellation Refused")
+		self.assertIsNone(self.doc.next_attempt_at)
 		self.assertEqual(issuing.query(self.doc.name), "Authorized")
 
 	def test_lost_cancellation_is_queried_before_another_request(self):
-		issuing.issue(self.doc.name)
+		self.send()
 		self.answer("No Answer")
 		self.assertEqual(issuing.cancel(self.doc.name, REASON), "Authorized")
 		self.assertEqual(issuing.cancel(self.doc.name, REASON), "Cancelled")
 		self.assertEqual(self.events().count("Cancellation Requested"), 1)
 
+	def test_queue_solves_a_lost_cancellation(self):
+		self.send()
+		self.answer("No Answer")
+		issuing.cancel(self.doc.name, REASON)
+		self.assertEqual(self.process(), "Cancelled")
+
+	def test_queue_never_asks_for_a_cancellation(self):
+		self.send()
+		self.answer("Not Received")
+		issuing.cancel(self.doc.name, REASON)
+		self.assertEqual(self.process(), "Authorized")
+		self.assertEqual((self.doc.needs_attention, self.doc.next_attempt_at), (1, None))
+		self.assertEqual(len(self.notifications()), 1)
+		self.assertEqual(self.events().count("Cancellation Requested"), 1)
+		self.assertEqual(self.events().count("Sent"), 1)
+
 	def test_cancellation_that_did_not_arrive_is_requested_again(self):
-		issuing.issue(self.doc.name)
+		self.send()
 		self.answer("Not Received")
 		issuing.cancel(self.doc.name, REASON)
 		self.assertEqual(issuing.query(self.doc.name), "Authorized")
-		issuing.cancel(self.doc.name, REASON)
+		self.answer("Authorize")
+		self.assertEqual(issuing.cancel(self.doc.name, REASON), "Cancelled")
 		self.assertEqual(self.events().count("Cancellation Requested"), 2)
+
+	def test_query_without_an_answer_does_not_enter_the_queue(self):
+		self.provider(issue=[Answer(AUTHORIZED, access_key=NFSE_KEY)], query=[NoAnswer()])
+		self.send()
+		self.assertEqual(issuing.query(self.doc.name), "Authorized")
+		self.assertIsNone(self.doc.reload().next_attempt_at)
+
+	def test_job(self):
+		with patch.object(frappe, "enqueue") as enqueue:
+			ENQUEUE_PROCESS(self.doc.name)
+		method, options = enqueue.call_args.args[0], enqueue.call_args.kwargs
+		self.assertIs(frappe.get_attr(method), issuing.process)
+		self.assertTrue(options["deduplicate"] and options["enqueue_after_commit"])
+		self.assertIn("brazil_compliance_dfe.issuing.enqueue_due", str(frappe.get_hooks("scheduler_events")))
 
 	def test_only_issued_documents_are_sent(self):
 		received = self.new_received().insert()
@@ -371,6 +545,9 @@ class TestSimultaneousSending(FiscalTestCase):
 		super().setUp()
 		self.names = []
 		self.addCleanup(self.delete_everything)
+		patcher = patch.object(issuing, "enqueue_process")
+		patcher.start()
+		self.addCleanup(patcher.stop)
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -394,7 +571,7 @@ class TestSimultaneousSending(FiscalTestCase):
 		frappe.db.commit()
 		frappe.clear_cache()
 
-	def run_together(self, names):
+	def run_together(self, names, *steps):
 		site = frappe.local.site
 
 		def send(name):
@@ -402,9 +579,10 @@ class TestSimultaneousSending(FiscalTestCase):
 			frappe.connect()
 			try:
 				frappe.set_user("Administrator")
-				status = issuing.issue(name)
-				frappe.db.commit()
-				return status
+				for step in steps or (issuing.issue, issuing.process):
+					step(name)
+					frappe.db.commit()
+				return frappe.db.get_value("BR Fiscal Document", name, "status")
 			except Exception as error:
 				frappe.db.rollback()
 				return type(error).__name__
@@ -432,3 +610,12 @@ class TestSimultaneousSending(FiscalTestCase):
 		self.assertEqual((doc.status, doc.number), ("Authorized", 1))
 		self.assertEqual([row.event for row in doc.events].count("Authorized"), 1)
 		self.assertEqual(self.settings.reload().next_number, 2)
+
+	def test_simultaneous_jobs_call_the_provider_once(self):
+		self.names = [self.new_document().name]
+		issuing.issue(self.names[0])
+		frappe.db.commit()
+		self.run_together(self.names * 4, issuing.process)
+		frappe.db.rollback()
+		doc = frappe.get_doc("BR Fiscal Document", self.names[0])
+		self.assertEqual([row.event for row in doc.events], ["Queued", "Sent", "Authorized"])

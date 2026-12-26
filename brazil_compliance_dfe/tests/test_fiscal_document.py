@@ -59,7 +59,7 @@ class TestFiscalDocument(FiscalTestCase):
 		doc.set_status("Cancelled")
 		doc.reload()
 		self.assertEqual(
-			[row.event for row in doc.events], ["Sent", "Rejected", "Sent", "Authorized", "Cancelled"]
+			[row.event for row in doc.events], ["Queued", "Rejected", "Queued", "Authorized", "Cancelled"]
 		)
 		self.assertEqual((doc.events[1].code, doc.events[1].message), ("E0014", "Invalid service"))
 		self.assertEqual(doc.events[0].user, "Administrator")

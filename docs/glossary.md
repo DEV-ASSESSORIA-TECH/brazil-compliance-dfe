@@ -15,6 +15,7 @@ Termos brasileiros e o identificador usado no código. Registre o termo aqui ant
 | Configuração de emissão  | `issuing_settings`   | Provedor, série e próximo número de uma empresa, por tipo e ambiente                      |
 | Série                    | `series`             | Sequência de números de um CNPJ, por tipo de documento e ambiente                         |
 | Número                   | `number`             | Posição do documento na série; na NFS-e, o número da DPS                                  |
+| Fila de envio            | `queue`              | Documentos à espera da próxima tentativa, em `next_attempt_at`                            |
 | CST                      | `cst`                | Código de Situação Tributária                                                             |
 | Classificação tributária | `tax_classification` | Código do IBS e da CBS de cada operação (cClassTrib)                                      |
 | Chave de acesso          | `access_key`         | Identificador nacional do documento autorizado                                            |

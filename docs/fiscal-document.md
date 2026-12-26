@@ -47,7 +47,7 @@ stateDiagram-v2
 | Situação    | Significado                                    | Pode alterar | Pode excluir |
 | ----------- | ---------------------------------------------- | ------------ | ------------ |
 | Rascunho    | Ainda não enviado                              | Sim          | Sim          |
-| Pendente    | Enviado, sem resposta definitiva               | Não          | Não          |
+| Pendente    | Na fila ou enviado, sem resposta definitiva    | Não          | Não          |
 | Autorizado  | Válido, com chave de acesso                    | Não          | Não          |
 | Rejeitado   | Recusado; pode ser corrigido e enviado de novo | Sim          | Não          |
 | Cancelado   | Cancelado depois de autorizado                 | Não          | Não          |
@@ -83,7 +83,7 @@ Os valores estão na moeda da empresa. Em Python, a situação muda só por `set
 
 ```python
 doc = frappe.get_doc("BR Fiscal Document", name)
-doc.set_status("Pending")  # recebe a série e o número
+doc.set_status("Pending")  # recebe a série e o número e entra na fila
 doc.set_status("Rejected", code="E0014", message="...")
 ```
 

@@ -36,7 +36,7 @@ As NFS-e recebidas não dependem do IBS e da CBS: podem vir antes da emissão se
 | Documento fiscal                          | Em revisão | —                           | Cada documento tem estado, chave, eventos, tributos (com lugar para IBS e CBS) e vínculo com a Sales Invoice, sem depender do formato de um provedor. |
 | Numeração                                 | Em revisão | Documento fiscal            | Cada empresa tem série e número por ambiente, sem repetição em envios simultâneos; reenviar o mesmo documento mantém o número.                        |
 | Adaptador de provedor e provedor simulado | Em revisão | Documento fiscal            | Emissão, rejeição, consulta e cancelamento são testados sem rede e sem certificado.                                                                   |
-| Fila e reprocessamento                    | Pendente   | Documento fiscal, numeração | O envio roda em segundo plano, a falha fica visível, e reprocessar nunca emite a mesma nota duas vezes.                                               |
+| Fila e reprocessamento                    | Em revisão | Documento fiscal, numeração | O envio roda em segundo plano, a falha fica visível, e reprocessar nunca emite a mesma nota duas vezes.                                               |
 | XML e PDF                                 | Pendente   | Documento fiscal            | Os arquivos ficam anexados ao documento, privados, e o XML autorizado não é alterado.                                                                 |
 
 ## NFS-e

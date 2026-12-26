@@ -293,9 +293,6 @@ msgstr "Só um documento emitido é enviado a um provedor"
 msgid "The document was not sent by a provider"
 msgstr "O documento não foi enviado por um provedor"
 
-msgid "The provider did not answer. Query the document before trying again."
-msgstr "O provedor não respondeu. Consulte o documento antes de tentar de novo."
-
 msgid "The provider did not receive the document. It can be sent again."
 msgstr "O provedor não recebeu o documento. Ele pode ser enviado de novo."
 
@@ -325,3 +322,57 @@ msgstr "O CNPJ de {0} mudou. Confira a série e o próximo número na {1} e salv
 
 msgid "The number of this document belongs to the CNPJ {0}, and the company now has another"
 msgstr "O número deste documento pertence ao CNPJ {0}, e a empresa agora tem outro"
+
+msgid "Sending Queue"
+msgstr "Fila de Envio"
+
+msgid "Failed Attempts"
+msgstr "Tentativas sem Sucesso"
+
+msgid "Next Attempt"
+msgstr "Próxima Tentativa"
+
+msgid "Last Error"
+msgstr "Último Erro"
+
+msgid "The document is in the sending queue"
+msgstr "O documento está na fila de envio"
+
+msgid "Send up to {0} documents at a time"
+msgstr "Envie até {0} documentos por vez"
+
+msgid "The document could not be sent"
+msgstr "O documento não pôde ser enviado"
+
+msgid "Unexpected error: {0}. The details are in the Error Log."
+msgstr "Erro inesperado: {0}. Os detalhes estão no registro de erros."
+
+msgid "The fiscal document {0} needs attention: {1}"
+msgstr "O documento fiscal {0} precisa de atenção: {1}"
+
+msgid "The document is still in the queue"
+msgstr "O documento ainda está na fila"
+
+msgid "Not Sent Yet"
+msgstr "Ainda Não Enviado"
+
+msgid "The provider did not answer"
+msgstr "O provedor não respondeu"
+
+msgid "The provider did not answer. The app will query it again."
+msgstr "O provedor não respondeu. O app vai consultá-lo de novo."
+
+msgid "The provider did not answer. Try again later."
+msgstr "O provedor não respondeu. Tente mais tarde."
+
+msgid "The provider did not receive the cancellation. The document is still authorized."
+msgstr "O provedor não recebeu o cancelamento. O documento continua autorizado."
+
+msgid "Send {0} documents?"
+msgstr "Enviar {0} documentos?"
+
+msgid "Documents in the sending queue: {0}"
+msgstr "Documentos na fila de envio: {0}"
+
+msgid "Some Documents Were Not Sent"
+msgstr "Alguns Documentos Não Foram Enviados"
