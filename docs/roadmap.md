@@ -15,11 +15,11 @@ A coluna Dependências cita outras funcionalidades deste roadmap ou de outro pro
 
 A ordem segue as dependências, sem datas. A primeira integração é a API nacional da NFS-e, só no ambiente de testes do governo até a [liberação para produção](#nfs-e).
 
-| Versão | Entrega                                                                      |
-| ------ | ---------------------------------------------------------------------------- |
-| v0.1.0 | Base: documento fiscal, numeração, fila, reprocessamento e provedor simulado |
-| v0.2.0 | NFS-e pela API nacional, no ambiente de testes do governo                    |
-| v0.3.0 | NFS-e recebidas e conciliação com compras                                    |
+| Versão | Entrega                                                                                  |
+| ------ | ---------------------------------------------------------------------------------------- |
+| v0.1.0 | Base: documento fiscal, numeração, fila, reprocessamento, XML e PDF, e provedor simulado |
+| v0.2.0 | NFS-e pela API nacional, no ambiente de testes do governo                                |
+| v0.3.0 | NFS-e recebidas e conciliação com compras                                                |
 
 As NFS-e recebidas não dependem do IBS e da CBS: podem vir antes da emissão se o [Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/roadmap/) ainda não os tiver.
 
@@ -37,7 +37,7 @@ As NFS-e recebidas não dependem do IBS e da CBS: podem vir antes da emissão se
 | Numeração                                 | Em revisão | Documento fiscal            | Cada empresa tem série e número por ambiente, sem repetição em envios simultâneos; reenviar o mesmo documento mantém o número.                        |
 | Adaptador de provedor e provedor simulado | Em revisão | Documento fiscal            | Emissão, rejeição, consulta e cancelamento são testados sem rede e sem certificado.                                                                   |
 | Fila e reprocessamento                    | Em revisão | Documento fiscal, numeração | O envio roda em segundo plano, a falha fica visível, e reprocessar nunca emite a mesma nota duas vezes.                                               |
-| XML e PDF                                 | Pendente   | Documento fiscal            | Os arquivos ficam anexados ao documento, privados, e o XML autorizado não é alterado.                                                                 |
+| XML e PDF                                 | Em revisão | Documento fiscal            | Os arquivos ficam anexados ao documento, privados, e o XML autorizado não é alterado.                                                                 |
 
 ## NFS-e
 

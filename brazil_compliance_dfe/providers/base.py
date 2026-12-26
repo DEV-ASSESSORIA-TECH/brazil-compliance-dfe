@@ -24,10 +24,15 @@ class Answer:
 	authorized_at: datetime | None = None
 	code: str | None = None
 	message: str | None = None
+	# As received, byte by byte: the authorized document, or the event in a cancellation.
+	xml: bytes | None = None
+	pdf: bytes | None = None
 
 
 class Provider(ABC):
-	"""Each method makes one attempt and returns an `Answer`, or raises `NoAnswer`. It never repeats an
+	"""An authorized document has its XML in every answer, and the PDF if the provider makes it.
+
+	Each method makes one attempt and returns an `Answer`, or raises `NoAnswer`. It never repeats an
 	attempt, changes the document or commits. The document row is locked during the call: a request must
 	time out before the lock wait of the database, 50 seconds by default.
 

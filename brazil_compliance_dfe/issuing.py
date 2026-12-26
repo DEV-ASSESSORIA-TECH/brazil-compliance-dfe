@@ -20,6 +20,7 @@ from frappe.desk.doctype.notification_log.notification_log import enqueue_create
 from frappe.translate import get_user_lang
 from frappe.utils import now_datetime, strip_html
 
+from brazil_compliance_dfe.files import attach_files
 from brazil_compliance_dfe.providers import get_provider
 from brazil_compliance_dfe.providers.base import AUTHORIZED, CANCELLED, NOT_FOUND, REJECTED, Answer, NoAnswer
 
@@ -296,8 +297,21 @@ def ask(doc, call: Callable[..., Answer]) -> tuple:
 		else:
 			notify(_("The provider did not answer. Try again later."), "orange")
 		return doc, None
-	doc, saved = save(doc, lambda doc: record(doc, answer))
+	doc, saved = save(doc, lambda doc: record_with_files(doc, answer))
 	return doc, answer.status if saved else None
+
+
+def record_with_files(doc, answer: Answer) -> None:
+	"""Save the answer and its files together. Files that could not be saved ask for attention: a query
+	brings them again."""
+	attached, failed = attach_files(doc, answer)
+	if attached and not doc.next_attempt_at:
+		doc.settle()
+	record(doc, answer)
+	if failed:
+		doc.settle(_("The files could not be saved. Query the document to try again."), needs_attention=True)
+	if attached or failed:
+		doc.save_status()
 
 
 def record(doc, answer: Answer) -> None:

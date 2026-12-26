@@ -53,7 +53,7 @@ stateDiagram-v2
 | Cancelado   | Cancelado depois de autorizado                 | Não          | Não          |
 | Substituído | Trocado por outro documento                    | Não          | Não          |
 
-Cada mudança de situação fica em **Eventos**, com data, usuário, código e mensagem da resposta. A situação, a série, o número, a chave de acesso e os eventos não são alterados manualmente, nem pela API.
+Cada mudança de situação fica em **Eventos**, com data, usuário, código e mensagem da resposta. A situação, a série, o número, a chave de acesso, os eventos e os [arquivos](issuing.md#xml-e-pdf) não são alterados manualmente, nem pela API.
 
 Uma fatura tem um só documento por tipo e ambiente. Outro só é aceito depois que o anterior é cancelado ou substituído.
 
@@ -63,7 +63,7 @@ O documento começa no ambiente de **Testes**, sem valor jurídico. **Produção
 
 ## Documentos recebidos
 
-Com o sentido **Recebido**, o documento é cadastrado à mão ou pela API, com a chave de acesso, o fornecedor, os itens e os tributos. Ele já entra como **Autorizado** e não pode ser alterado depois. A mesma chave é aceita uma vez por empresa.
+Com o sentido **Recebido**, o documento é cadastrado à mão ou pela API, com a chave de acesso, o fornecedor, os itens e os tributos. Ele já entra como **Autorizado** e não pode ser alterado depois. A mesma chave é aceita uma vez por empresa. O XML e o PDF podem ser incluídos como anexos, sempre privados.
 
 ## Tributos
 

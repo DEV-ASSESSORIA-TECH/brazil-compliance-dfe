@@ -558,6 +558,9 @@ class TestSimultaneousSending(FiscalTestCase):
 		for table in ("Item", "Tax", "Event"):
 			frappe.db.delete(f"BR Fiscal Document {table}", {"parent": ("in", self.names)})
 		frappe.db.delete("BR Fiscal Document", {"name": ("in", self.names)})
+		for file in frappe.get_all("File", {"attached_to_name": ("in", self.names)}, pluck="name"):
+			frappe.delete_doc("File", file, ignore_permissions=True, delete_permanently=True)
+		frappe.db.delete("Comment", {"reference_name": ("in", self.names)})
 		frappe.db.delete("Sales Invoice Item", {"parent": ("in", invoices)})
 		for doctype, name in (
 			("Sales Invoice", ("in", invoices)),
