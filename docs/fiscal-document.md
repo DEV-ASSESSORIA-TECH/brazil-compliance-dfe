@@ -3,9 +3,9 @@
 O **Documento Fiscal** (`BR Fiscal Document`) registra cada NFS-e, NF-e ou NFC-e de uma empresa, emitida ou recebida, sem depender do formato de um provedor.
 
 <div class="admonition warning" markdown>
-<p class="admonition-title">Só o registro</p>
+<p class="admonition-title">Sem valor fiscal</p>
 
-O app não envia o documento a nenhum provedor. Um documento criado aqui fica em **Rascunho** e não tem valor fiscal.
+O único provedor é o [simulado](issuing.md), que não emite notas de verdade.
 
 </div>
 
@@ -22,6 +22,8 @@ A fatura precisa ter itens com exatamente um [código de tributação nacional](
 Enquanto o documento está em **Rascunho** ou **Rejeitado**, cada gravação copia os dados de novo. Depois do envio, uma mudança no cadastro não altera o documento.
 
 O documento e a lista abrem no menu **BR** do Brazil Compliance. Para ver a lista, procure por `Documento Fiscal` na busca.
+
+Para enviar, consultar e cancelar, veja [Emissão](issuing.md).
 
 ## Situações
 
@@ -51,13 +53,13 @@ stateDiagram-v2
 | Cancelado   | Cancelado depois de autorizado                 | Não          | Não          |
 | Substituído | Trocado por outro documento                    | Não          | Não          |
 
-Cada mudança de situação fica em **Eventos**, com data, usuário, código e mensagem da resposta. A situação, a chave de acesso e os eventos não são alterados manualmente, nem pela API.
+Cada mudança de situação fica em **Eventos**, com data, usuário, código e mensagem da resposta. A situação, a série, o número, a chave de acesso e os eventos não são alterados manualmente, nem pela API.
 
 Uma fatura tem um só documento por tipo e ambiente. Outro só é aceito depois que o anterior é cancelado ou substituído.
 
 ## Ambiente
 
-O documento começa no ambiente de **Testes**, sem valor jurídico. **Produção** é uma escolha em cada documento.
+O documento começa no ambiente de **Testes**, sem valor jurídico. **Produção** é uma escolha em cada documento, e nenhum provedor a atende.
 
 ## Documentos recebidos
 
@@ -81,11 +83,11 @@ Os valores estão na moeda da empresa. Em Python, a situação muda só por `set
 
 ```python
 doc = frappe.get_doc("BR Fiscal Document", name)
-doc.set_status("Pending")
+doc.set_status("Pending")  # recebe a série e o número
 doc.set_status("Rejected", code="E0014", message="...")
 ```
 
-`set_status` trava o documento e recusa uma cópia desatualizada: de duas chamadas simultâneas, só uma é aceita. Ele não faz commit.
+`set_status` trava o documento e recusa uma cópia desatualizada: de duas chamadas simultâneas, só uma é aceita. Ele não faz commit nem chama o provedor: para isso, use as [funções de emissão](issuing.md#detalhes-tecnicos).
 
 A chave segue o formato dos esquemas da NFS-e 1.02: 50 caracteres na NFS-e e 44 na NF-e e na NFC-e, com CNPJ alfanumérico. O dígito verificador não é conferido.
 

@@ -11,6 +11,10 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance_dfe/provisioning.py`: applies this app's manifests on install and migrate. frappe_provisioning is an embedded Python dependency, not a required app. See `docs/provisioning.md`.
 - `brazil_compliance_dfe/brazil_dfe/`: the app's single Frappe module. It has no menu of its own: `code_only_modules` in `hooks.py` sends it to the BR sidebar of Brazil Compliance, where the menu items of new DocTypes are added.
 - `brazil_compliance_dfe/brazil_dfe/doctype/br_fiscal_document/`: central record of issued and received documents. Its status changes only through `set_status`, and its content is frozen after it is sent. See `docs/fiscal-document.md`.
+- `brazil_compliance_dfe/brazil_dfe/doctype/br_issuing_settings/`: provider, series and next number of a company, by document type and environment.
+- `brazil_compliance_dfe/numbering.py`: series and numbers, unique by CNPJ, document type and environment. The number comes with the first sending.
+- `brazil_compliance_dfe/issuing.py`: sending, query and cancellation; the only module that calls the providers. What will be asked is committed before the call. See `docs/issuing.md`.
+- `brazil_compliance_dfe/providers/`: one adapter per provider, interface in `base.py`, registered in `PROVIDERS` and in the options of `provider` in `BR Issuing Settings` and `BR Fiscal Document`; `simulated.py` needs no network.
 - `brazil_compliance_dfe/dashboards.py`: fiscal documents in the connections of the Sales Invoice.
 - `brazil_compliance_dfe/locale/pt_BR.po`: pt-BR translations of the app's strings and field labels.
 - `brazil_compliance_dfe/tests/`: tests.

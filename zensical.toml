@@ -11,6 +11,7 @@ nav = [
   { "Roadmap" = "roadmap.md" },
   { "Usar" = [
     { "Documento fiscal" = "fiscal-document.md" },
+    { "Emissão" = "issuing.md" },
   ] },
   { "Administrar" = [
     { "Compatibilidade" = "compatibility.md" },
