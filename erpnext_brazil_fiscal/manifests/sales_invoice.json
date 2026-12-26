@@ -1,0 +1,5 @@
+{
+	"$schema": "https://raw.githubusercontent.com/DEV-ASSESSORIA-TECH/frappe-provisioning/v0.6.0/frappe_provisioning/schemas/manifest-v1.schema.json",
+	"policy": "managed",
+	"resources": []
+}

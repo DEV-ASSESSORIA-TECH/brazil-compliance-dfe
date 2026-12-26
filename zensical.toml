@@ -1,0 +1,60 @@
+[project]
+site_name = "ERPNext Brazil Fiscal"
+site_description = "Documentos fiscais no ERPNext"
+site_url = "https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/"
+repo_url = "https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal"
+edit_uri = "edit/main/docs/"
+strict = true
+extra_css = ["assets/stylesheets/brand.css"]
+nav = [
+  { "Início" = "index.md" },
+  { "Roadmap" = "roadmap.md" },
+  { "Administrar" = [
+    { "Compatibilidade" = "compatibility.md" },
+    { "Provisionamento" = "provisioning.md" },
+  ] },
+  { "Projeto" = [
+    { "Changelog" = "changelog.md" },
+    { "Arquitetura" = "architecture.md" },
+    { "Automação" = "automation.md" },
+    { "Glossário" = "glossary.md" },
+    { "Fontes externas" = "sources.md" },
+  ] },
+]
+
+[project.theme]
+logo = "assets/brand/symbol.svg"
+favicon = "assets/brand/symbol.svg"
+language = "pt-BR"
+features = ["navigation.expand", "navigation.path", "navigation.top", "content.code.copy", "content.action.edit", "search.highlight"]
+
+[project.extra]
+generator = false
+
+[project.validation]
+invalid_links = true
+invalid_link_anchors = true
+
+[project.markdown_extensions]
+attr_list = {}
+md_in_html = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Mudar para o modo claro"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Mudar para o modo escuro"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Usar a preferência do sistema"

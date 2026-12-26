@@ -1,0 +1,35 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.py~
+
+# Distribution / packaging
+dist/
+*.egg-info/
+*.egg
+
+# Environments
+.env
+.venv
+env/
+venv/
+
+# Dependency directories
+node_modules/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.DS_Store
+*.swp
+*debug.log
+
+# Documentation site build
+site/
+
+# Digital certificates and keys: never in the repository, not even for tests
+*.pfx
+*.p12
+*.pem
+*.key

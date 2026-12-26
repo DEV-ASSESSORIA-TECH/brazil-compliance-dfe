@@ -1,0 +1,78 @@
+[project]
+name = "erpnext_brazil_fiscal"
+authors = [
+    { name = "ASSESSORIA TECNOLOGIA E GESTÃO", email = "contato@assessoriatech.com" }
+]
+maintainers = [{ name = "Guilherme Garcia" }]
+keywords = ["frappe", "erpnext", "brazil", "nfse", "nfe", "fiscal"]
+description = "Brazilian electronic fiscal documents for ERPNext"
+requires-python = ">=3.14"
+readme = "README.md"
+license = "Apache-2.0"
+dynamic = ["version"]
+dependencies = [
+    # "frappe~=16.0.0" # Installed and managed by bench.
+    # Versions before 1.0 can break compatibility in a minor release: raise the bound on purpose.
+    "frappe_provisioning>=0.6,<0.7",
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<5"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
+erpnext = ">=16.0.0,<17.0.0"
+# Before 1.0 a minor release can break compatibility: raise the bound on purpose.
+erpnext_brazil = ">=0.11.0,<0.12.0"
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "F",
+    "E",
+    "W",
+    "I",
+    "UP",
+    "B",
+    "RUF",
+]
+ignore = [
+    "B017", # assertRaises(Exception) - should be more specific
+    "B018", # useless expression, not assigned to anything
+    "B023", # function doesn't bind loop variable - will have last iteration's value
+    "B904", # raise inside except without from
+    "E101", # indentation contains mixed spaces and tabs
+    "E402", # module level import not at top of file
+    "E501", # line too long
+    "E741", # ambiguous variable name
+    "F401", # "unused" imports
+    "F403", # can't detect undefined names from * import
+    "F405", # can't detect undefined names from * import
+    "F722", # syntax error in forward type annotation
+    "W191", # indentation contains tabs
+    "UP030", # Use implicit references for positional format fields (translations)
+    "UP031", # Use format specifiers instead of percent format
+    "UP032", # Use f-string instead of `format` call (translations)
+    "UP037", # quoted annotations
+    "UP040", # Use type aliases instead of type annotations
+]
+typing-modules = ["frappe.types.DF"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "tab"
+docstring-code-format = true
+
+[project.urls]
+Homepage = "https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/"
+Documentation = "https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/"
+Changelog = "https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal/releases"
+Repository = "https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal"
+"Bug Reports" = "https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal/issues"
+
+[tool.flit.sdist]
+include = ["LICENSE"]
