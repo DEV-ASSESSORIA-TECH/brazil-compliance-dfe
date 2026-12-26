@@ -11,7 +11,7 @@ O único provedor é o **Simulado**. Ele não usa internet nem certificado, só 
 
 ## Configurar a empresa
 
-1. Procure por `Configuração de Emissão` na busca e crie um registro.
+1. Abra **Configuração de Emissão** no menu **BR**, a partir do Brazil Compliance 0.13.0, ou pela busca, e crie um registro.
 1. Escolha a empresa, o tipo de documento e o ambiente. Cada combinação tem um só registro.
 1. Informe a **Série** e o **Próximo Número**. Se a empresa já emite em outro sistema, continue do número seguinte ao último de lá, ou use outra série.
 1. Escolha o provedor e a resposta simulada, e salve.

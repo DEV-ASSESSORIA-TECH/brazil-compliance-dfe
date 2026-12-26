@@ -16,6 +16,17 @@ provisioning_manifests = ["manifests"]
 
 # The navigation is in the BR menu of Brazil Compliance: without this, the module gets a desk of its own.
 code_only_modules = {"Brazil DFe": ["Brazil"]}
+# Read by brazil_compliance. A new screen for the operator is added here.
+brazil_menu_items = [
+	{
+		"label": "Fiscal Documents",
+		"icon": "file-text",
+		"items": [
+			{"label": "BR Fiscal Document", "link_to": "BR Fiscal Document", "icon": "receipt-text"},
+			{"label": "BR Issuing Settings", "link_to": "BR Issuing Settings", "icon": "settings"},
+		],
+	}
+]
 
 override_doctype_dashboards = {
 	"Sales Invoice": "brazil_compliance_dfe.dashboards.get_sales_invoice_dashboard"

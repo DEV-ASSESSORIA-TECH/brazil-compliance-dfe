@@ -9,7 +9,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance_dfe/hooks.py`: app hooks and required apps.
 - `brazil_compliance_dfe/manifests/`: custom fields, applied by frappe_provisioning. No field is declared yet.
 - `brazil_compliance_dfe/provisioning.py`: applies this app's manifests on install and migrate. frappe_provisioning is an embedded Python dependency, not a required app. See `docs/provisioning.md`.
-- `brazil_compliance_dfe/brazil_dfe/`: the app's single Frappe module. It has no menu of its own: `code_only_modules` in `hooks.py` sends it to the BR sidebar of Brazil Compliance, where the menu items of new DocTypes are added.
+- `brazil_compliance_dfe/brazil_dfe/`: the app's single Frappe module. It has no menu of its own: in `hooks.py`, `code_only_modules` sends it to the BR sidebar of Brazil Compliance and `brazil_menu_items` lists its screens there. A new screen for the operator goes in that hook, never in the other app.
 - `brazil_compliance_dfe/brazil_dfe/doctype/br_fiscal_document/`: central record of issued and received documents. Its status changes only through `set_status`, and its content is frozen after it is sent. See `docs/fiscal-document.md`.
 - `brazil_compliance_dfe/brazil_dfe/doctype/br_issuing_settings/`: provider, series and next number of a company, by document type and environment.
 - `brazil_compliance_dfe/numbering.py`: series and numbers, unique by CNPJ, document type and environment. The number comes with the first sending.
