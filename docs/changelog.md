@@ -2,7 +2,7 @@
 
 O que muda para quem usa o app em cada versão. O que está previsto fica no [roadmap](roadmap.md).
 
-## 0.1.0 - em preparação
+## 0.1.0 - 26/12/2026
 
 A base dos documentos fiscais no ERPNext, para testar com um provedor simulado. **Esta versão não emite notas de verdade** nem busca as recebidas.
 
