@@ -59,6 +59,22 @@ O documento mostra o último erro, as tentativas sem sucesso e o horário da pr�
 
 Os processos em segundo plano do Frappe precisam estar ativos. Se pararem, os documentos ficam **Pendentes** e são enviados quando eles voltarem.
 
+## XML e PDF
+
+O XML autorizado e o PDF ficam na seção **Arquivos** do documento. O XML do cancelamento é guardado ao lado do autorizado, sem substituí-lo.
+
+![Seção Arquivos de um documento cancelado, com o XML autorizado, o XML do cancelamento e o PDF](assets/screenshots/fiscal-document-files.png){ width="700" }
+
+- Os arquivos são privados: só os abre quem pode ler o documento.
+- Eles não podem ser alterados, excluídos nem publicados. Uma consulta que devolva outro XML não troca o original. Uma cópia anexada em outro lugar também não pode ser tornada pública, porque o Frappe guarda conteúdos iguais num só arquivo.
+- Se o disco falhar, o documento mantém a situação, **Autorizado** ou **Cancelado**, e é marcado com **Requer atenção**. **Consultar Situação** busca os arquivos de novo.
+
+Num documento cancelado, esse botão só aparece se faltar um dos XML.
+
+Os arquivos do provedor simulado são fictícios: o XML não segue o leiaute oficial, e o PDF traz "sem valor fiscal".
+
+Outros anexos são aceitos em qualquer documento fiscal, desde que privados.
+
 ## Numeração
 
 - O número vem no primeiro envio. Excluir um rascunho não deixa falha na sequência.
@@ -95,4 +111,6 @@ As quatro também atendem a API REST, por `POST` em `/api/method/brazil_complian
 
 Um deadlock no banco repete só a gravação, nunca a chamada. Os detalhes de um erro inesperado ficam só no Error Log.
 
-Um provedor novo é uma classe de `Provider`, em `brazil_compliance_dfe/providers/`, com `issue`, `query` e `cancel`. Cada método devolve um `Answer` ou levanta `NoAnswer`. A classe entra em `PROVIDERS` e nas opções do campo `provider` de `BR Issuing Settings` e `BR Fiscal Document`.
+Os arquivos são registros `File`, ligados aos campos `xml_file`, `pdf_file` e `cancellation_xml_file` do documento, e são gravados junto com a resposta.
+
+Um provedor novo é uma classe de `Provider`, em `brazil_compliance_dfe/providers/`, com `issue`, `query` e `cancel`. Cada método devolve um `Answer`, com o XML e o PDF em bytes, como vieram, ou levanta `NoAnswer`. A classe entra em `PROVIDERS` e nas opções do campo `provider` de `BR Issuing Settings` e `BR Fiscal Document`.

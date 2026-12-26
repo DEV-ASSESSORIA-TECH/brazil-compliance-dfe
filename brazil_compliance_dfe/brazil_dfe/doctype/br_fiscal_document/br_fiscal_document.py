@@ -9,6 +9,7 @@ from frappe.core.doctype.version.version import get_diff
 from frappe.model.document import Document
 from frappe.utils import add_to_date, cint, flt, get_datetime, now_datetime, strip_html
 
+from brazil_compliance_dfe.files import FILE_FIELDS
 from brazil_compliance_dfe.numbering import clean_tax_id, get_numbering_key, get_settings
 from brazil_compliance_dfe.providers import is_available
 
@@ -29,7 +30,15 @@ CLOSED = ("Cancelled", "Replaced")
 # Fields that only `set_status` and `record_event` change.
 NUMBER_FIELDS = {"series", "number", "numbering_key", "provider"}
 QUEUE_FIELDS = {"attempts", "next_attempt_at", "needs_attention", "last_error"}
-STATUS_FIELDS = {"status", "access_key", "authorized_at", "events", *NUMBER_FIELDS, *QUEUE_FIELDS}
+STATUS_FIELDS = {
+	"status",
+	"access_key",
+	"authorized_at",
+	"events",
+	*NUMBER_FIELDS,
+	*QUEUE_FIELDS,
+	*FILE_FIELDS,
+}
 # Minutes until the next attempt, after each failure. After about a day, someone has to look at it.
 RETRY_DELAYS = (1, 5, 15, 60, 360, 360, 360, 360)
 # What a number belongs to: with another value, it would be a number of another sequence.
@@ -48,7 +57,7 @@ class BRFiscalDocument(Document):
 	def onload(self):
 		"""Whether the form shows the buttons that talk to the provider."""
 		self.set_onload("can_issue", self.direction == "Issued" and is_available(self))
-		self.set_onload("can_query", self.status == "Authorized" or self.is_answer_missing())
+		self.set_onload("can_query", self.can_be_queried())
 
 	def set_status(
 		self,
@@ -125,6 +134,13 @@ class BRFiscalDocument(Document):
 				return row.event in ("Sent", "Cancellation Requested")
 		return False
 
+	def is_file_missing(self) -> bool:
+		"""Whether a cancelled document lacks one of its XML, which a query can still bring."""
+		return self.status == "Cancelled" and not (self.xml_file and self.cancellation_xml_file)
+
+	def can_be_queried(self) -> bool:
+		return self.status == "Authorized" or self.is_answer_missing() or self.is_file_missing()
+
 	def save_status(self) -> None:
 		self.flags.changing_status = True
 		try:
@@ -179,6 +195,8 @@ class BRFiscalDocument(Document):
 			frappe.throw(_("The status is not changed by hand"), title=_("Invalid Status"))
 		# Only a sending puts a document in the queue.
 		self.settle()
+		# And only the provider's answer brings the files.
+		self.update(dict.fromkeys(FILE_FIELDS))
 		if self.direction == "Received":
 			# It exists because its issuer had it authorized.
 			self.status = "Authorized"

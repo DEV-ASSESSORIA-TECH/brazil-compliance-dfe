@@ -14,6 +14,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance_dfe/brazil_dfe/doctype/br_issuing_settings/`: provider, series and next number of a company, by document type and environment.
 - `brazil_compliance_dfe/numbering.py`: series and numbers, unique by CNPJ, document type and environment. The number comes with the first sending.
 - `brazil_compliance_dfe/issuing.py`: sending queue, query and cancellation; the only module that calls the providers. The queue is `next_attempt_at` in the document; `process` is the job and `enqueue_due` the schedule. What will be asked is committed before the call. See `docs/issuing.md`.
+- `brazil_compliance_dfe/files.py`: XML and PDF of the provider as private `File` records in the Attach fields of the document, written once; its hooks on `File`, in `hooks.py`, refuse changes, deletion and public attachments. See `docs/issuing.md`.
 - `brazil_compliance_dfe/providers/`: one adapter per provider, interface in `base.py`, registered in `PROVIDERS` and in the options of `provider` in `BR Issuing Settings` and `BR Fiscal Document`; `simulated.py` needs no network.
 - `brazil_compliance_dfe/dashboards.py`: fiscal documents in the connections of the Sales Invoice.
 - `brazil_compliance_dfe/locale/pt_BR.po`: pt-BR translations of the app's strings and field labels.

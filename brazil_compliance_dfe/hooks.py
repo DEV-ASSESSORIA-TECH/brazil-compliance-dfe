@@ -28,6 +28,13 @@ brazil_menu_items = [
 	}
 ]
 
+doc_events = {
+	"File": {
+		"before_validate": "brazil_compliance_dfe.files.validate_file",
+		"on_trash": "brazil_compliance_dfe.files.on_trash_file",
+	}
+}
+
 # Also recovers what a restart of the server or of Redis took out of the queue.
 scheduler_events = {"cron": {"*/5 * * * *": ["brazil_compliance_dfe.issuing.enqueue_due"]}}
 

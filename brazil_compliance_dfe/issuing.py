@@ -20,6 +20,7 @@ from frappe.desk.doctype.notification_log.notification_log import enqueue_create
 from frappe.translate import get_user_lang
 from frappe.utils import now_datetime, strip_html
 
+from brazil_compliance_dfe.files import attach_files
 from brazil_compliance_dfe.providers import get_provider
 from brazil_compliance_dfe.providers.base import AUTHORIZED, CANCELLED, NOT_FOUND, REJECTED, Answer, NoAnswer
 
@@ -178,7 +179,7 @@ def notify_sender(doc) -> None:
 def query(name: str) -> str:
 	"""Ask the provider for the situation of a document that was sent."""
 	doc = load(name)
-	if doc.status not in ("Pending", "Authorized"):
+	if doc.status not in ("Pending", "Authorized") and not doc.is_file_missing():
 		frappe.throw(
 			_("A document with status {0} is not queried").format(frappe.bold(_(doc.status))),
 			title=_("Invalid Status"),
@@ -296,8 +297,26 @@ def ask(doc, call: Callable[..., Answer]) -> tuple:
 		else:
 			notify(_("The provider did not answer. Try again later."), "orange")
 		return doc, None
-	doc, saved = save(doc, lambda doc: record(doc, answer))
+	doc, saved = save(doc, lambda doc: record_with_files(doc, answer))
 	return doc, answer.status if saved else None
+
+
+def record_with_files(doc, answer: Answer) -> None:
+	"""Save the answer and its files together. Files that could not be saved ask for attention: a query
+	brings them again."""
+	attached, failed = attach_files(doc, answer)
+	if attached and not doc.next_attempt_at:
+		doc.settle()
+	if doc.status != "Cancelled":
+		record(doc, answer)
+	elif attached and not failed:
+		notify(_("The files were saved"), "green")
+	elif not failed:
+		notify(_("The provider did not return the missing files"), "orange")
+	if failed:
+		doc.settle(_("The files could not be saved. Query the document to try again."), needs_attention=True)
+	if attached or failed:
+		doc.save_status()
 
 
 def record(doc, answer: Answer) -> None:

@@ -376,3 +376,51 @@ msgstr "Documentos na fila de envio: {0}"
 
 msgid "Some Documents Were Not Sent"
 msgstr "Alguns Documentos Não Foram Enviados"
+
+msgid "Authorized XML"
+msgstr "XML Autorizado"
+
+msgid "Cancellation XML"
+msgstr "XML do Cancelamento"
+
+msgid "The file of a fiscal document cannot be changed"
+msgstr "O arquivo de um documento fiscal não pode ser alterado"
+
+msgid "Only the provider's answer fills this field"
+msgstr "Só a resposta do provedor preenche este campo"
+
+msgid "The attachments of a fiscal document are private"
+msgstr "Os anexos de um documento fiscal são privados"
+
+msgid "Private File"
+msgstr "Arquivo Privado"
+
+msgid "The file of a fiscal document cannot be deleted"
+msgstr "O arquivo de um documento fiscal não pode ser excluído"
+
+msgid "The files could not be saved. Query the document to try again."
+msgstr "Os arquivos não puderam ser guardados. Consulte o documento para tentar de novo."
+
+msgid "The files were saved"
+msgstr "Os arquivos foram guardados"
+
+msgid "The provider did not return the missing files"
+msgstr "O provedor não devolveu os arquivos que faltam"
+
+msgid "Files"
+msgstr "Arquivos"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Protected File"
+msgstr "Arquivo protegido"
+
+msgid "Needs Attention"
+msgstr "Requer atenção"
+
+msgid "Queued"
+msgstr "Na fila"
+
+msgid "Failed"
+msgstr "Falhou"
