@@ -1,3 +1,22 @@
 # Changelog
 
-O que muda para quem usa o app em cada versão. Nenhuma versão foi publicada; o que está previsto fica no [roadmap](roadmap.md).
+O que muda para quem usa o app em cada versão. O que está previsto fica no [roadmap](roadmap.md).
+
+## 0.1.0 - em preparação
+
+A base dos documentos fiscais no ERPNext, para testar com um provedor simulado. **Esta versão não emite notas de verdade** nem busca as recebidas.
+
+### ✨ Novidades
+
+- **Documento fiscal a partir da fatura:** a NFS-e copia da fatura de venda a empresa, o cliente, os serviços e o ISS, e guarda a situação e o histórico de eventos. [Como criar](fiscal-document.md#criar-a-partir-da-fatura)
+- **Documentos recebidos:** podem ser cadastrados à mão ou pela API, com a chave de acesso, o fornecedor e os tributos. [Ver como](fiscal-document.md#documentos-recebidos)
+- **Provedor simulado:** teste autorização, rejeição, falta de resposta e cancelamento, sem internet e sem certificado. [Como configurar](issuing.md#configurar-a-empresa)
+- **Numeração sem repetição:** cada CNPJ tem a sua sequência por tipo, série e ambiente, e um documento rejeitado mantém o número no novo envio. [Ver as regras](issuing.md#numeracao)
+- **Envio em segundo plano:** envie um documento ou até 500 de uma vez pela lista. [Como enviar](issuing.md#enviar-consultar-e-cancelar)
+- **Novas tentativas automáticas:** sem resposta, o app consulta o provedor antes de reenviar, para não emitir a mesma nota duas vezes. **Requer atenção** mostra o que depende de você. [Entenda](issuing.md#fila-e-novas-tentativas)
+- **XML e PDF guardados:** ficam no documento, privados, e não podem ser alterados nem excluídos. [Ver os arquivos](issuing.md#xml-e-pdf)
+
+### ⚠️ Ao instalar
+
+- O app requer o ERPNext v16 e o Brazil Compliance 0.12, instalado no mesmo site. [Ver as versões](compatibility.md)
+- As telas ainda não aparecem no menu **BR**: procure por `Documento Fiscal` e `Configuração de Emissão` na busca.
