@@ -9,7 +9,7 @@ from frappe.core.doctype.version.version import get_diff
 from frappe.model.document import Document
 from frappe.utils import cint, flt, now_datetime, strip_html
 
-from brazil_compliance_dfe.numbering import get_numbering_key, get_settings
+from brazil_compliance_dfe.numbering import clean_tax_id, get_numbering_key, get_settings
 from brazil_compliance_dfe.providers import is_available
 
 # Where each status can go. A rejected document is corrected and sent again as the same document.
@@ -164,7 +164,16 @@ class BRFiscalDocument(Document):
 			frappe.throw(_("Add the items before sending the document"), title=_("Missing Items"))
 
 	def validate_number_scope(self, before) -> None:
-		if before and before.number and any(before.get(field) != self.get(field) for field in NUMBER_SCOPE):
+		if not before or not before.number:
+			return
+		if clean_tax_id(before.company_tax_id) != clean_tax_id(self.company_tax_id):
+			frappe.throw(
+				_(
+					"The number of this document belongs to the CNPJ {0}, and the company now has another"
+				).format(frappe.bold(before.company_tax_id)),
+				title=_("CNPJ Changed"),
+			)
+		if any(before.get(field) != self.get(field) for field in NUMBER_SCOPE):
 			frappe.throw(
 				_(
 					"A document that has a number keeps its company, type and environment. Create another one."

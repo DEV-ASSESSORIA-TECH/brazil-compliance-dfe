@@ -78,6 +78,8 @@ def cancel(name: str, reason: str) -> str:
 
 
 def load(name: str):
+	# Before the lookup: without permission, an unknown name gives the same error as a known one.
+	frappe.has_permission(DOCTYPE, "write", throw=True)
 	doc = lock(name)
 	doc.check_permission("write")
 	if doc.direction != "Issued":
@@ -131,7 +133,7 @@ def ask_after_commit(doc, call: Callable[..., Answer]):
 
 def ask(doc, call: Callable[..., Answer]) -> tuple:
 	"""Make one call and save its answer. Returns the document and the status in the answer, or None
-	without one."""
+	without one or when a simultaneous request changed the document before the answer was saved."""
 	try:
 		answer = call(doc)
 	except NoAnswer as error:
@@ -139,8 +141,8 @@ def ask(doc, call: Callable[..., Answer]) -> tuple:
 		doc, _saved = save(doc, lambda doc: doc.record_event("No Answer", message=message))
 		notify(_("The provider did not answer. Query the document before trying again."), "orange")
 		return doc, None
-	doc, _saved = save(doc, lambda doc: record(doc, answer))
-	return doc, answer.status
+	doc, saved = save(doc, lambda doc: record(doc, answer))
+	return doc, answer.status if saved else None
 
 
 def record(doc, answer: Answer) -> None:

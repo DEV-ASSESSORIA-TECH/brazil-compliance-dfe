@@ -9,12 +9,19 @@ from brazil_compliance_dfe.brazil_dfe.doctype.br_fiscal_document.br_fiscal_docum
 	ACCESS_KEYS,
 	BRFiscalDocument,
 )
+from brazil_compliance_dfe.brazil_dfe.doctype.br_issuing_settings.br_issuing_settings import (
+	BRIssuingSettings,
+)
 from brazil_compliance_dfe.providers import PROVIDERS
 from brazil_compliance_dfe.providers.base import AUTHORIZED, NOT_FOUND, Answer, NoAnswer
 from brazil_compliance_dfe.providers.simulated import SimulatedProvider, get_access_key
 from brazil_compliance_dfe.tests.utils import NFSE_KEY, FiscalTestCase
 
 REASON = "Service was not provided"
+
+
+def reserve_only(settings):
+	settings.sequence = settings.get_sequence()
 
 
 class TestSimulatedKey(UnitTestCase):
@@ -97,6 +104,7 @@ class TestNumbering(FiscalTestCase):
 		self.assertRefused("was already used", self.settings.save)
 		# Written to the database without the validation: the unique index is the last barrier.
 		self.settings.db_set({"series": 1, "next_number": 1})
+		self.settings.db_set("sequence", self.settings.get_sequence())
 		doc = self.new_document()
 		with self.assertRaises(frappe.UniqueValidationError):
 			self.send(doc)
@@ -108,6 +116,24 @@ class TestNumbering(FiscalTestCase):
 		different = self.new_company("Different CNPJ Test Issuer")
 		frappe.db.set_value("Company", different, "tax_id", "11.444.777/0001-61")
 		self.new_settings(different)
+
+	def test_series_is_reserved_in_the_database(self):
+		other = self.new_company("Same CNPJ Test Issuer")
+		# As if both had been validated before either was saved.
+		with patch.object(BRIssuingSettings, "validate_shared_series", reserve_only):
+			with self.assertRaises(frappe.UniqueValidationError):
+				self.new_settings(other)
+
+	def test_company_that_changed_its_cnpj(self):
+		rejected, draft = self.new_document(), self.new_document()
+		self.send(rejected)
+		rejected.set_status("Rejected")
+		self.addCleanup(frappe.clear_document_cache, "Company", self.company)
+		frappe.db.set_value("Company", self.company, "tax_id", "11.444.777/0001-61")
+		self.assertRefused("belongs to the CNPJ", self.send, rejected)
+		self.assertRefused("changed. Check the series", self.send, draft)
+		self.settings.reload().save()
+		self.assertEqual(self.send(draft.reload()), (1, 2))
 
 	def test_limits(self):
 		company = self.new_company("Limits Test Issuer")
@@ -239,6 +265,28 @@ class TestIssuing(FiscalTestCase):
 			self.assertEqual(issuing.issue(self.doc.name), "Pending")
 		self.assertEqual(self.calls, [])
 
+	def test_discarded_answer_does_not_send_again(self):
+		self.provider(issue=[NoAnswer()], query=[Answer(NOT_FOUND)])
+		issuing.issue(self.doc.name)
+		record_event = BRFiscalDocument.record_event
+
+		def deadlock(doc, event, *args, **details):
+			if event == "Not Found":
+				raise frappe.QueryDeadlockError
+			record_event(doc, event, *args, **details)
+
+		def authorize():
+			# Another request solves the document while this one waits to try again.
+			frappe.get_doc(self.doc.doctype, self.doc.name).set_status("Authorized", access_key=NFSE_KEY)
+
+		with (
+			patch.object(BRFiscalDocument, "record_event", deadlock),
+			patch.object(frappe.local.db, "rollback", authorize),
+		):
+			self.assertEqual(issuing.issue(self.doc.name), "Authorized")
+		self.assertEqual(self.calls, ["issue", "query"])
+		self.assertEqual(self.events(), ["Sent", "No Answer", "Authorized"])
+
 	def test_deadlock_repeats_only_the_saving(self):
 		self.provider(issue=[Answer(AUTHORIZED, access_key=NFSE_KEY)])
 		set_status, failures = BRFiscalDocument.set_status, [frappe.QueryDeadlockError] * 2
@@ -304,8 +352,9 @@ class TestIssuing(FiscalTestCase):
 		).insert()
 		frappe.set_user(user.name)
 		for method, args in ((issuing.issue, ()), (issuing.query, ()), (issuing.cancel, (REASON,))):
-			with self.assertRaises(frappe.PermissionError):
-				method(self.doc.name, *args)
+			for name in (self.doc.name, "DF-0000-00000"):
+				with self.assertRaises(frappe.PermissionError):
+					method(name, *args)
 
 	def test_form_offers_the_provider_only_with_settings(self):
 		self.doc.run_method("onload")

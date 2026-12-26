@@ -21,6 +21,9 @@ class BRIssuingSettings(Document):
 		self.validate_shared_series()
 		self.validate_next_number()
 
+	def get_sequence(self) -> str:
+		return get_sequence(self.document_type, self.environment, self.company_tax_id, self.series)
+
 	def validate_company(self) -> None:
 		if frappe.get_cached_value("Company", self.company, "country") != "Brazil":
 			frappe.throw(_("{0} is not a company in Brazil").format(frappe.bold(self.company)))
@@ -69,10 +72,11 @@ class BRIssuingSettings(Document):
 					title=_("Series Already Used"),
 				)
 
+		# The unique index refuses the series when two companies are saved at the same time.
+		self.sequence = self.get_sequence()
+
 	def validate_next_number(self) -> None:
-		last = get_last_number(
-			get_sequence(self.document_type, self.environment, self.company_tax_id, self.series)
-		)
+		last = get_last_number(self.sequence)
 		if cint(self.next_number) <= last:
 			frappe.throw(
 				_("The number {0} of the series {1} was already used. The next one is {2}.").format(
@@ -83,6 +87,13 @@ class BRIssuingSettings(Document):
 
 	def take_number(self) -> int:
 		"""Use the next number. The caller holds the lock of this record."""
+		if self.sequence != self.get_sequence():
+			frappe.throw(
+				_("The CNPJ of {0} changed. Check the series and the next number in {1} and save it.").format(
+					frappe.bold(self.company), _(self.doctype)
+				),
+				title=_("CNPJ Changed"),
+			)
 		number = cint(self.next_number)
 		if number > LIMITS[self.document_type][1]:
 			frappe.throw(_("The series reached its last number. Use another one."), title=_("Invalid Number"))

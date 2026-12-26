@@ -313,3 +313,15 @@ msgstr "O provedor recusou o cancelamento. Veja os eventos."
 
 msgid "The document is cancelled"
 msgstr "O documento está cancelado"
+
+msgid "Numbering Sequence"
+msgstr "Sequência da Numeração"
+
+msgid "CNPJ Changed"
+msgstr "CNPJ Alterado"
+
+msgid "The CNPJ of {0} changed. Check the series and the next number in {1} and save it."
+msgstr "O CNPJ de {0} mudou. Confira a série e o próximo número na {1} e salve."
+
+msgid "The number of this document belongs to the CNPJ {0}, and the company now has another"
+msgstr "O número deste documento pertence ao CNPJ {0}, e a empresa agora tem outro"

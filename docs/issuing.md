@@ -44,7 +44,7 @@ O cancelamento não altera a fatura. Se o provedor o recusar ou não responder, 
 
 - O número vem no primeiro envio. Excluir um rascunho não deixa falha na sequência.
 - Um documento rejeitado mantém o número no novo envio, mesmo que a série da configuração tenha mudado. Ele também mantém a empresa, o tipo e o ambiente.
-- A sequência é do CNPJ, não da empresa: duas empresas com o mesmo CNPJ não usam a mesma série.
+- A sequência é do CNPJ, não da empresa: duas empresas com o mesmo CNPJ não usam a mesma série. Se o CNPJ da empresa mudar, confira e salve a configuração antes do próximo envio; um documento já numerado não muda de CNPJ.
 - Um número já usado é recusado na configuração, e o banco de dados impede a repetição.
 
 | Tipo         | Série     | Número            |

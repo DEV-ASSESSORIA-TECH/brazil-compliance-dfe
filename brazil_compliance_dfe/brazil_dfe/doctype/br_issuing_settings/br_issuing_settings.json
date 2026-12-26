@@ -17,7 +17,8 @@
   "provider_section",
   "provider",
   "provider_column",
-  "simulated_answer"
+  "simulated_answer",
+  "sequence"
  ],
  "fields": [
   {
@@ -111,10 +112,21 @@
    "depends_on": "eval:doc.provider == 'Simulated'",
    "mandatory_depends_on": "eval:doc.provider == 'Simulated'",
    "description": "No Answer: the provider receives the document, but the answer is lost. Not Received: the document does not reach the provider."
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Data",
+   "label": "Numbering Sequence",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "unique": 1,
+   "print_hide": 1,
+   "report_hide": 1
   }
  ],
  "links": [],
- "modified": "2026-12-26 18:00:00.000000",
+ "modified": "2026-12-26 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Brazil DFe",
  "name": "BR Issuing Settings",
