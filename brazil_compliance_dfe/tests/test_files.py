@@ -3,6 +3,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 import frappe
+import frappe.client
 from pypdf import PdfReader
 
 from brazil_compliance_dfe import files, issuing
@@ -145,6 +146,32 @@ class TestFiles(FiscalTestCase):
 		self.assertRefused("cannot be deleted", self.file("pdf_file").delete)
 		self.doc.xml_file = "/private/files/other.xml"
 		self.assertRefused("not changed by hand", self.doc.save)
+
+	def test_files_are_protected_in_the_api(self):
+		self.send()
+		file = self.file("xml_file")
+		for doctype, name, field, value, message in (
+			("File", file.name, "file_url", "/private/files/other.xml", "cannot be changed"),
+			("File", file.name, "attached_to_name", "DF-0000-00000", "cannot be changed"),
+			(self.doc.doctype, self.doc.name, "xml_file", "/files/other.xml", "not changed by hand"),
+		):
+			with self.subTest(field):
+				self.assertRefused(message, frappe.client.set_value, doctype, name, field, value)
+
+	def test_copy_of_a_file_does_not_publish_the_original(self):
+		self.send()
+		original = self.file("xml_file")
+		copy = self.attach(
+			attached_to_doctype="Company",
+			attached_to_name=self.company,
+			file_name="copy.xml",
+			content=original.get_content(),
+		).insert()
+		self.assertEqual(copy.content_hash, original.content_hash)
+		copy.is_private = 0
+		self.assertRefused("are private", copy.save)
+		original.reload()
+		self.assertTrue(original.is_private and original.exists_on_disk())
 
 	def test_only_the_provider_fills_the_fields(self):
 		self.assertRefused("Only the provider", self.attach(attached_to_field="xml_file").insert)

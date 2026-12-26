@@ -84,8 +84,18 @@ def validate_file(file, method=None) -> None:
 			frappe.throw(_("The file of a fiscal document cannot be changed"), title=_("Protected File"))
 	elif is_from_provider(file) and not file.flags.from_provider:
 		frappe.throw(_("Only the provider's answer fills this field"), title=_("Protected File"))
-	if file.attached_to_doctype == DOCTYPE and not file.is_private:
+	if not file.is_private and (file.attached_to_doctype == DOCTYPE or is_copy_being_published(before, file)):
 		frappe.throw(_("The attachments of a fiscal document are private"), title=_("Private File"))
+
+
+def is_copy_being_published(before, file) -> bool:
+	"""Frappe keeps equal contents once: publishing any copy also publishes the attachment of the document."""
+	return bool(
+		before
+		and before.is_private
+		and file.content_hash
+		and frappe.db.exists("File", {"content_hash": file.content_hash, "attached_to_doctype": DOCTYPE})
+	)
 
 
 def on_trash_file(file, method=None) -> None:

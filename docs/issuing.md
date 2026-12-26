@@ -66,7 +66,7 @@ O XML autorizado e o PDF ficam na seção **Arquivos** do documento. O XML do ca
 ![Seção Arquivos de um documento cancelado, com o XML autorizado, o XML do cancelamento e o PDF](assets/screenshots/fiscal-document-files.png){ width="700" }
 
 - Os arquivos são privados: só os abre quem pode ler o documento.
-- Eles não podem ser alterados, excluídos nem publicados. Uma consulta que devolva outro XML não troca o original.
+- Eles não podem ser alterados, excluídos nem publicados. Uma consulta que devolva outro XML não troca o original. Uma cópia anexada em outro lugar também não pode ser tornada pública, porque o Frappe guarda conteúdos iguais num só arquivo.
 - Se o disco falhar, o documento mantém a situação, **Autorizado** ou **Cancelado**, e é marcado com **Requer atenção**. **Consultar Situação** busca os arquivos de novo.
 
 Num documento cancelado, esse botão só aparece se faltar um dos XML.
