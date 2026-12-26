@@ -3,11 +3,11 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/releases"><img src="https://img.shields.io/github/v/release/DEV-ASSESSORIA-TECH/brazil-compliance-dfe?label=release&color=10B981" alt="Última release"></a>
+  <a href="https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/releases"><img src="https://img.shields.io/github/v/release/DEV-ASSESSORIA-TECH/brazil-compliance-dfe?label=release&color=1D4ED8" alt="Última release"></a>
   <a href="https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/actions/workflows/ci.yml"><img src="https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI da branch main"></a>
   <a href="https://codecov.io/gh/DEV-ASSESSORIA-TECH/brazil-compliance-dfe"><img src="https://codecov.io/gh/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/graph/badge.svg?branch=main" alt="Cobertura de testes da branch main"></a>
-  <img src="https://img.shields.io/badge/ERPNext-v16-3B82F6" alt="ERPNext v16">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-10B981" alt="Licença Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/ERPNext-v16-1D4ED8" alt="ERPNext v16">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-1D4ED8" alt="Licença AGPL-3.0"></a>
 </p>
 
 O **Brazil Compliance DF-e** cuida dos documentos fiscais eletrônicos brasileiros no ERPNext. Ele completa o [Brazil Compliance](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance), que prepara os cadastros e os impostos.
@@ -32,4 +32,4 @@ O app cobre emissão, recebimento, eventos e guarda de documentos fiscais. Cadas
 
 [Organização](https://github.com/DEV-ASSESSORIA-TECH) · [Contribuidores](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/graphs/contributors)
 
-[Política de segurança](SECURITY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Licença Apache 2.0](LICENSE)
+[Política de segurança](SECURITY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Licença AGPL-3.0](LICENSE)

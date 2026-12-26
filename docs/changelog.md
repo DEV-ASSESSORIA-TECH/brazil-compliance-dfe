@@ -2,6 +2,14 @@
 
 O que muda para quem usa o app em cada versão. O que está previsto fica no [roadmap](roadmap.md).
 
+## 0.2.0 - em preparação
+
+O app muda de licença.
+
+### ⚠️ Ao atualizar
+
+- **Licença AGPL-3.0:** o app passa da Apache 2.0 para a AGPL-3.0. O uso não muda; quem distribui uma versão modificada, ou a oferece pela rede, precisa disponibilizar o código com a mesma licença. A versão 0.1.0 continua na Apache 2.0. [Ler a licença](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/blob/main/LICENSE)
+
 ## 0.1.0 - 26/12/2026
 
 A base dos documentos fiscais no ERPNext, para testar com um provedor simulado. **Esta versão não emite notas de verdade** nem busca as recebidas.

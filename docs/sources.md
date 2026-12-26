@@ -30,13 +30,13 @@ Avaliadas com as dependências do Frappe v16.66 em Python 3.14. Uma biblioteca s
 | [BrazilFiscalReport](https://github.com/Engenere/BrazilFiscalReport) 1.6                           | LGPL-3.0   | Adequada para o DANFSe com IBS e CBS; falta conferir com a NT 008                                                                  |
 | [xsdata](https://github.com/tefra/xsdata)                                                          | MIT        | Candidata a gerar as classes da DPS a partir do esquema oficial 1.02; falta testar                                                 |
 | [nfelib](https://github.com/akretion/nfelib) 3.4                                                   | MIT        | Candidata para a NF-e. Na NFS-e só tem o leiaute 1.01, e o cliente HTTP grava a chave privada num arquivo temporário que não apaga |
+| [pynfse-nacional](https://github.com/roberto-mello/pynfse-nacional)                                | AGPL-3.0   | Licença compatível; falta avaliar o código e as dependências                                                                       |
 
 Avaliadas e não usadas:
 
 | Biblioteca                                                                                                                                | Motivo                                                                                                              |
 | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | [erpbrasil.assinatura](https://github.com/erpbrasil/erpbrasil.assinatura) e [erpbrasil.edoc](https://github.com/erpbrasil/erpbrasil.edoc) | As versões atuais exigem um `pyOpenSSL` incompatível com o Frappe v16, e o instalador escolhe uma antiga sem avisar |
-| [pynfse-nacional](https://github.com/roberto-mello/pynfse-nacional)                                                                       | Licença AGPL                                                                                                        |
 | [nfse_nacional](https://github.com/mupisystems/nfse_nacional)                                                                             | Uma única versão publicada                                                                                          |
 
 ## Projetos de referência

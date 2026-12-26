@@ -37,7 +37,7 @@ O Brazil Compliance precisa estar no Bench antes: o `install-app` o instala no s
 - Cadastro, validação, tabela oficial ou cálculo de imposto que faltar é acrescentado no Brazil Compliance, que nunca depende deste app.
 - Campos customizados são declarados em `brazil_compliance_dfe/manifests/` e aplicados pelo frappe-provisioning. Nunca por fixtures, patches ou `create_custom_fields`. Confira antes os [campos do Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/custom-fields/): um campo tem um único app dono.
 - O código de um provedor fica no seu adaptador.
-- Uma biblioteca nova é avaliada em [fontes externas](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/sources/): licença compatível com a Apache 2.0, manutenção e dependências sem conflito com o Frappe.
+- Uma biblioteca nova é avaliada em [fontes externas](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/sources/): licença compatível com a AGPL-3.0, manutenção e dependências sem conflito com o Frappe.
 - Todo texto de interface e rótulo de campo novo ganha tradução em `brazil_compliance_dfe/locale/pt_BR.po`.
 
 ## Segredos e dados fiscais
