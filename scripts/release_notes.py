@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CHANGELOG = "docs/changelog.md"
 MANIFEST = ".release-please-manifest.json"
-SITE = "https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal"
-REPOSITORY = "https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal"
+SITE = "https://dev-assessoria-tech.github.io/brazil-compliance-dfe"
+REPOSITORY = "https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe"
 
 UNRELEASED = "em preparação"
 # Version in the release manifest before the first release.

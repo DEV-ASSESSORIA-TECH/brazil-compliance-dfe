@@ -4,7 +4,7 @@ Este arquivo é a fonte única das convenções do projeto.
 
 ## Relatar um problema ou sugerir uma melhoria
 
-Use o [seletor de issues](https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal/issues/new/choose) para relatos de erro e sugestões. Procure antes na documentação e nas issues existentes. Dúvidas gerais podem usar uma issue em branco.
+Use o [seletor de issues](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/issues/new/choose) para relatos de erro e sugestões. Procure antes na documentação e nas issues existentes. Dúvidas gerais podem usar uma issue em branco.
 
 Num relato de erro, inclua as versões e uma reprodução mínima. Remova credenciais, dados pessoais (CPF, CNPJ, endereços reais) e informações privadas do site dos logs e exemplos. Vulnerabilidades seguem o [SECURITY.md](SECURITY.md), nunca uma issue pública.
 
@@ -22,23 +22,23 @@ Correções pequenas podem ir direto para um PR. Para mudanças maiores de compo
 ```bash
 bench get-app --branch version-16 https://github.com/frappe/erpnext
 bench get-app --branch v0.11.0 https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil
-bench get-app https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal
-bench --site <site> install-app erpnext_brazil_fiscal
-cd apps/erpnext_brazil_fiscal
+bench get-app https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe
+bench --site <site> install-app brazil_compliance_dfe
+cd apps/brazil_compliance_dfe
 pre-commit install
 ```
 
-O ERPNext Brazil precisa estar no Bench antes: o `install-app` o instala no site, mas não o baixa.
+O Brazil Compliance, instalado como `erpnext_brazil`, precisa estar no Bench antes: o `install-app` o instala no site, mas não o baixa.
 
 ## Escopo
 
-- Documentos fiscais eletrônicos no ERPNext. O que pertence e o que não pertence ao app está no [escopo](https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/#escopo).
-- Antes de criar algo, procure no Frappe, no ERPNext e no [ERPNext Brazil](https://dev-assessoria-tech.github.io/erpnext-brazil/). Use e estenda o que existe; não reimplemente.
-- Cadastro, validação, tabela oficial ou cálculo de imposto que faltar é acrescentado no ERPNext Brazil, que nunca depende deste app.
-- Campos customizados são declarados em `erpnext_brazil_fiscal/manifests/` e aplicados pelo frappe-provisioning. Nunca por fixtures, patches ou `create_custom_fields`. Confira antes os [campos do ERPNext Brazil](https://dev-assessoria-tech.github.io/erpnext-brazil/custom-fields/): um campo tem um único app dono.
+- Documentos fiscais eletrônicos no ERPNext. O que pertence e o que não pertence ao app está no [escopo](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/#escopo).
+- Antes de criar algo, procure no Frappe, no ERPNext e no [Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/). Use e estenda o que existe; não reimplemente.
+- Cadastro, validação, tabela oficial ou cálculo de imposto que faltar é acrescentado no Brazil Compliance, que nunca depende deste app.
+- Campos customizados são declarados em `brazil_compliance_dfe/manifests/` e aplicados pelo frappe-provisioning. Nunca por fixtures, patches ou `create_custom_fields`. Confira antes os [campos do Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/custom-fields/): um campo tem um único app dono.
 - O código de um provedor fica no seu adaptador.
 - Uma biblioteca nova é avaliada em [fontes externas](docs/sources.md): licença compatível com a Apache 2.0, manutenção e dependências sem conflito com o Frappe.
-- Todo texto de interface e rótulo de campo novo ganha tradução em `erpnext_brazil_fiscal/locale/pt_BR.po`.
+- Todo texto de interface e rótulo de campo novo ganha tradução em `brazil_compliance_dfe/locale/pt_BR.po`.
 
 ## Segredos e dados fiscais
 
@@ -55,7 +55,7 @@ O ERPNext Brazil precisa estar no Bench antes: o `install-app` o instala no site
 | Documentação (`README.md`, `CONTRIBUTING.md`, `docs/`)                   | Português                                               |
 | Textos de interface                                                      | Inglês dentro de `_()`, com tradução pt-BR em `locale/` |
 
-Termos brasileiros sem equivalente claro em inglês mantêm a forma original em minúsculas (`dps`, `nfse`, `cnpj`). Todo termo brasileiro usado no código está em [docs/glossary.md](docs/glossary.md) ou no [glossário do ERPNext Brazil](https://dev-assessoria-tech.github.io/erpnext-brazil/glossary/).
+Termos brasileiros sem equivalente claro em inglês mantêm a forma original em minúsculas (`dps`, `nfse`, `cnpj`). Todo termo brasileiro usado no código está em [docs/glossary.md](docs/glossary.md) ou no [glossário do Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/glossary/).
 
 ## Nomes
 
@@ -83,7 +83,7 @@ Garantido pelo pre-commit:
 
 ```bash
 bench --site <site> set-config allow_tests true
-bench --site <site> run-tests --app erpnext_brazil_fiscal --test-category all
+bench --site <site> run-tests --app brazil_compliance_dfe --test-category all
 ```
 
 ## Git
@@ -114,7 +114,7 @@ A convenção vale para branches de trabalho. A `main` e as branches de release 
 
 ### Releases
 
-O release-please mantém um PR de release com a próxima versão e o `CHANGELOG.md`, a partir das mensagens de commit. Ao fazer o merge desse PR, e depois do CI passar na `main`, o workflow de release cria a tag e a release no GitHub, com o texto da versão no [changelog](https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/changelog/). O app não é publicado no PyPI: a instalação usa a tag (`bench get-app --branch <tag>`).
+O release-please mantém um PR de release com a próxima versão e o `CHANGELOG.md`, a partir das mensagens de commit. Ao fazer o merge desse PR, e depois do CI passar na `main`, o workflow de release cria a tag e a release no GitHub, com o texto da versão no [changelog](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/changelog/). O app não é publicado no PyPI: a instalação usa a tag (`bench get-app --branch <tag>`).
 
 O workflow usa um GitHub App configurado em `RELEASE_APP_ID` (variável) e `RELEASE_APP_PRIVATE_KEY` (secret), para que o PR de release dispare o CI.
 
@@ -138,7 +138,7 @@ A documentação descreve o projeto como ele é agora.
 - A documentação muda no mesmo commit que o comportamento que ela descreve. O que deixou de ser verdade é apagado, não marcado como obsoleto.
 - Cada informação fica em um lugar só. Nos outros, um link.
 - Texto curto: listas, tabelas e exemplos no lugar de parágrafos.
-- As páginas ficam em `docs/` e formam o [site de documentação](https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/). Página nova entra no `nav` do `zensical.toml`, no grupo do seu assunto.
+- As páginas ficam em `docs/` e formam o [site de documentação](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/). Página nova entra no `nav` do `zensical.toml`, no grupo do seu assunto.
 - As páginas do grupo **Usar** têm o passo a passo, um print da tela e o que o usuário precisa decidir. Regras e casos raros ficam numa página de regras ou, quando são poucos, na seção **Regras**, no fim.
 - Um print substitui a descrição da tela, nunca uma regra: a busca não lê imagens. Use um ou dois por tarefa, com texto alternativo, e refaça-os quando a tela mudar. Só dados fictícios ou de empresas públicas conhecidas, sem telefone, e-mail ou chave de API reais.
 - Nas páginas de uso, os rótulos são os da tela em português.
@@ -174,4 +174,4 @@ O `mdformat` reformata os arquivos; `check_docs` confere formatação, links e �
 
 Num site descartável com o app instalado, os testes da seção [Testes](#testes). Os testes de integração aplicam os manifestos e fazem commit; nunca rode em um site em uso.
 
-O CI roda a instalação e os testes duas vezes: com o frappe-provisioning só como dependência Python e com ele também instalado como app. Em agendamento semanal, usa a ponta das branches `version-16` do Frappe e do ERPNext e da `main` do ERPNext Brazil no lugar das versões fixadas.
+O CI roda a instalação e os testes duas vezes: com o frappe-provisioning só como dependência Python e com ele também instalado como app. Em agendamento semanal, usa a ponta das branches `version-16` do Frappe e do ERPNext e da `main` do Brazil Compliance no lugar das versões fixadas.

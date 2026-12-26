@@ -21,13 +21,13 @@ A ordem segue as dependências, sem datas. A primeira integração é a API naci
 | v0.2.0 | NFS-e pela API nacional, no ambiente de testes do governo                    |
 | v0.3.0 | NFS-e recebidas e conciliação com compras                                    |
 
-As NFS-e recebidas não dependem do IBS e da CBS: podem vir antes da emissão se o [ERPNext Brazil](https://dev-assessoria-tech.github.io/erpnext-brazil/roadmap/) ainda não os tiver.
+As NFS-e recebidas não dependem do IBS e da CBS: podem vir antes da emissão se o [Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/roadmap/) ainda não os tiver.
 
 ## Projeto
 
-| Funcionalidade                    | Estado     | Dependências | Aceite                                                                                                                                |
-| --------------------------------- | ---------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Estrutura do app e do repositório | Em revisão | —            | O app instala num site novo com o ERPNext Brazil, os manifestos convergem, e o CI verifica código, pacote, documentação e instalação. |
+| Funcionalidade                    | Estado     | Dependências | Aceite                                                                                                                                   |
+| --------------------------------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Estrutura do app e do repositório | Em revisão | —            | O app instala num site novo com o Brazil Compliance, os manifestos convergem, e o CI verifica código, pacote, documentação e instalação. |
 
 ## Base
 
@@ -41,24 +41,24 @@ As NFS-e recebidas não dependem do IBS e da CBS: podem vir antes da emissão se
 
 ## NFS-e
 
-| Funcionalidade              | Estado   | Dependências                                                       | Aceite                                                                                                                                                                |
-| --------------------------- | -------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Certificado digital         | Pendente | —                                                                  | Cada empresa tem o seu certificado A1, guardado cifrado, nunca como anexo, sem exposição na API, nos logs nem em arquivos temporários, com aviso antes do vencimento. |
-| DPS no leiaute 1.02         | Pendente | Documento fiscal, numeração                                        | A DPS gerada da Sales Invoice é válida no esquema oficial, sem rede.                                                                                                  |
-| IBS e CBS na DPS            | Pendente | DPS no leiaute 1.02, ERPNext Brazil: IBS e CBS no Item e na fatura | A classificação, os indicadores e os regimes da fatura vão para a DPS conforme a data e o regime da empresa.                                                          |
-| Emissão pela API nacional   | Pendente | Base, certificado digital, DPS no leiaute 1.02, IBS e CBS na DPS   | A DPS é assinada e autorizada no ambiente de testes do governo.                                                                                                       |
-| DANFSe                      | Pendente | XML e PDF                                                          | O PDF é gerado pelo app a partir do XML autorizado, no modelo da nota técnica 008.                                                                                    |
-| Consulta                    | Pendente | Emissão pela API nacional                                          | Um envio sem resposta é resolvido pela consulta da DPS, sem nova emissão.                                                                                             |
-| Cancelamento e substituição | Pendente | Emissão pela API nacional                                          | Os eventos são registrados na API nacional e refletidos no documento e na Sales Invoice.                                                                              |
-| Liberação para produção     | Pendente | Emissão, consulta, cancelamento e substituição, DANFSe             | Cada empresa começa no ambiente de testes; a produção é liberada por empresa, por decisão explícita.                                                                  |
-| NFS-e recebidas             | Pendente | Base, certificado digital                                          | As notas em que a empresa é tomadora são importadas e ligadas ao Supplier e à Purchase Invoice.                                                                       |
+| Funcionalidade              | Estado   | Dependências                                                          | Aceite                                                                                                                                                                |
+| --------------------------- | -------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Certificado digital         | Pendente | —                                                                     | Cada empresa tem o seu certificado A1, guardado cifrado, nunca como anexo, sem exposição na API, nos logs nem em arquivos temporários, com aviso antes do vencimento. |
+| DPS no leiaute 1.02         | Pendente | Documento fiscal, numeração                                           | A DPS gerada da Sales Invoice é válida no esquema oficial, sem rede.                                                                                                  |
+| IBS e CBS na DPS            | Pendente | DPS no leiaute 1.02, Brazil Compliance: IBS e CBS no Item e na fatura | A classificação, os indicadores e os regimes da fatura vão para a DPS conforme a data e o regime da empresa.                                                          |
+| Emissão pela API nacional   | Pendente | Base, certificado digital, DPS no leiaute 1.02, IBS e CBS na DPS      | A DPS é assinada e autorizada no ambiente de testes do governo.                                                                                                       |
+| DANFSe                      | Pendente | XML e PDF                                                             | O PDF é gerado pelo app a partir do XML autorizado, no modelo da nota técnica 008.                                                                                    |
+| Consulta                    | Pendente | Emissão pela API nacional                                             | Um envio sem resposta é resolvido pela consulta da DPS, sem nova emissão.                                                                                             |
+| Cancelamento e substituição | Pendente | Emissão pela API nacional                                             | Os eventos são registrados na API nacional e refletidos no documento e na Sales Invoice.                                                                              |
+| Liberação para produção     | Pendente | Emissão, consulta, cancelamento e substituição, DANFSe                | Cada empresa começa no ambiente de testes; a produção é liberada por empresa, por decisão explícita.                                                                  |
+| NFS-e recebidas             | Pendente | Base, certificado digital                                             | As notas em que a empresa é tomadora são importadas e ligadas ao Supplier e à Purchase Invoice.                                                                       |
 
 A cobrança do IBS e da CBS começa em 1º de março de 2027, [por acordo homologado no STF](https://lefosse.com/noticias/alerta/stf-homologa-acordo-e-adia-para-1-de-marco-de-2027-o-inicio-da-cobranca-da-cbs-do-ibs-e-do-imposto-seletivo).
 
 ## Sem versão definida
 
-| Funcionalidade               | Estado   | Dependências                          | Aceite                                                                                            |
-| ---------------------------- | -------- | ------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Outros provedores de NFS-e   | Pendente | Base                                  | Um município fora da API nacional é atendido por outro adaptador, sem mudar as regras de negócio. |
-| NF-e e NFC-e                 | Pendente | Base, ERPNext Brazil: NCM, CEST, ICMS | Emissão, cancelamento e carta de correção de notas de produto.                                    |
-| Manifestação do destinatário | Pendente | NF-e e NFC-e                          | A empresa registra a manifestação das NF-e recebidas.                                             |
+| Funcionalidade               | Estado   | Dependências                             | Aceite                                                                                            |
+| ---------------------------- | -------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Outros provedores de NFS-e   | Pendente | Base                                     | Um município fora da API nacional é atendido por outro adaptador, sem mudar as regras de negócio. |
+| NF-e e NFC-e                 | Pendente | Base, Brazil Compliance: NCM, CEST, ICMS | Emissão, cancelamento e carta de correção de notas de produto.                                    |
+| Manifestação do destinatário | Pendente | NF-e e NFC-e                             | A empresa registra a manifestação das NF-e recebidas.                                             |

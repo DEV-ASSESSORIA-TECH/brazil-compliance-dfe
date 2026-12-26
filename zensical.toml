@@ -1,8 +1,8 @@
 [project]
-site_name = "ERPNext Brazil Fiscal"
+site_name = "Brazil Compliance DF-e"
 site_description = "Documentos fiscais no ERPNext"
-site_url = "https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/"
-repo_url = "https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal"
+site_url = "https://dev-assessoria-tech.github.io/brazil-compliance-dfe/"
+repo_url = "https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe"
 edit_uri = "edit/main/docs/"
 strict = true
 extra_css = ["assets/stylesheets/brand.css"]

@@ -52,7 +52,7 @@ class TestCheckPackage(TestCase):
 	def metadata(self, **changes):
 		project = self.project()
 		values = {
-			"Name": "erpnext_brazil_fiscal",
+			"Name": "brazil_compliance_dfe",
 			"Version": "1.2.3",
 			"License-Expression": project["license"],
 			"Requires-Dist": list(project["dependencies"]),
@@ -78,10 +78,10 @@ class TestCheckPackage(TestCase):
 
 	def test_required_files_include_every_manifest(self):
 		required = check_package.required_files(ROOT)
-		for manifest in (ROOT / "erpnext_brazil_fiscal/manifests").glob("*.json"):
-			self.assertIn(f"erpnext_brazil_fiscal/manifests/{manifest.name}", required)
-		self.assertIn("erpnext_brazil_fiscal/locale/pt_BR.po", required)
-		self.assertIn("erpnext_brazil_fiscal/brazil_fiscal/__init__.py", required)
+		for manifest in (ROOT / "brazil_compliance_dfe/manifests").glob("*.json"):
+			self.assertIn(f"brazil_compliance_dfe/manifests/{manifest.name}", required)
+		self.assertIn("brazil_compliance_dfe/locale/pt_BR.po", required)
+		self.assertIn("brazil_compliance_dfe/brazil_dfe/__init__.py", required)
 
 	def test_built_distributions(self):
 		if importlib.util.find_spec("build") is None:
@@ -93,7 +93,7 @@ class TestCheckPackage(TestCase):
 				capture_output=True,
 			)
 			check_package.check(Path(directory))
-			version = check_package.source_version((ROOT / "erpnext_brazil_fiscal/__init__.py").read_text())
+			version = check_package.source_version((ROOT / "brazil_compliance_dfe/__init__.py").read_text())
 			check_package.check(Path(directory), tag=f"v{version}")
 			with self.assertRaises(ValueError):
 				check_package.check(Path(directory), tag="v0.0.0-wrong")

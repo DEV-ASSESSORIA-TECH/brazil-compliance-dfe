@@ -7,5 +7,5 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #. Name of the module
-msgid "Brazil Fiscal"
-msgstr "Fiscal Brasil"
+msgid "Brazil DFe"
+msgstr "DF-e Brasil"

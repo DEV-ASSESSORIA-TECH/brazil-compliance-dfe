@@ -12,7 +12,7 @@ Documentação oficial, bibliotecas e projetos que o app usa ou que orientam o s
 | [Notas técnicas e reforma tributária](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc)                                                                                             | NT 008 (DANFSe) e NT 009 (leiaute 1.02, com IBS e CBS)                     |
 | [NFS-e no Simples Nacional](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/agosto/simples-nacional-nfs-e-nacional-sera-obrigatoria-para-me-e-epp-a-partir-de-1o-de-novembro-de-2026) | Obrigação do Emissor Nacional, na web ou por API (Resolução CGSN 191/2026) |
 
-As leis e os dados cadastrais estão nas [fontes do ERPNext Brazil](https://dev-assessoria-tech.github.io/erpnext-brazil/sources/).
+As leis e os dados cadastrais estão nas [fontes do Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/sources/).
 
 - O leiaute 1.01 [será desligado, sem data definida](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro). O 1.02 usa endereços próprios.
 - A API do governo que gerava o DANFSe está suspensa: a NT 008 deixa o PDF a cargo de cada sistema.

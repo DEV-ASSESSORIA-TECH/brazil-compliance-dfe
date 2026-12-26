@@ -11,7 +11,7 @@ from frappe_provisioning.api import Provisioner, execution_lock
 from frappe_provisioning.engine.report import format_plan
 from frappe_provisioning.engine.resource import ProvisioningError
 
-APP = "erpnext_brazil_fiscal"
+APP = "brazil_compliance_dfe"
 
 # Seconds to wait for another provisioning run on the same site, such as `bench provisioning apply`.
 LOCK_TIMEOUT = 60

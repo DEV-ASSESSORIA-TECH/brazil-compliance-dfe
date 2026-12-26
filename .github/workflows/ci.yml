@@ -6,7 +6,7 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    # Weekly run against the heads of version-16 and of erpnext-brazil instead of the pinned versions.
+    # Weekly run against the heads of version-16 and of brazil-compliance instead of the pinned versions.
     - cron: '41 7 * * 1'
 
 permissions:
@@ -196,7 +196,7 @@ jobs:
       MODE: ${{ matrix.mode }}
       FRAPPE_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.66.0' }}
       ERPNEXT_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.63.0' }}
-      ERPNEXT_BRAZIL_REF: ${{ github.event_name == 'schedule' && 'main' || 'v0.11.0' }}
+      BRAZIL_COMPLIANCE_REF: ${{ github.event_name == 'schedule' && 'main' || 'v0.11.0' }}
       PROVISIONING_APP_REF: v0.6.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -228,11 +228,11 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: |
           bench get-app --skip-assets --branch "$ERPNEXT_REF" https://github.com/frappe/erpnext
-          bench get-app --skip-assets --branch "$ERPNEXT_BRAZIL_REF" https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil
+          bench get-app --skip-assets --branch "$BRAZIL_COMPLIANCE_REF" https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil
           if [ "$MODE" = app ]; then
             bench get-app --skip-assets --branch "$PROVISIONING_APP_REF" https://github.com/DEV-ASSESSORIA-TECH/frappe-provisioning
           fi
-          bench get-app --skip-assets erpnext_brazil_fiscal "$GITHUB_WORKSPACE"
+          bench get-app --skip-assets brazil_compliance_dfe "$GITHUB_WORKSPACE"
           bench setup requirements --dev
           env/bin/pip check
           bench new-site --db-root-password root --admin-password admin test_site
@@ -241,7 +241,7 @@ jobs:
             bench --site test_site install-app frappe_provisioning
           fi
           # Also installs erpnext_brazil, from required_apps.
-          bench --site test_site install-app erpnext_brazil_fiscal
+          bench --site test_site install-app brazil_compliance_dfe
           bench --site test_site migrate
       - name: Check the provisioning mode
         working-directory: /home/runner/frappe-bench
@@ -260,8 +260,8 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app erpnext_brazil_fiscal --test-category all --junit-xml-output "$PWD/logs/erpnext-brazil-fiscal-tests.xml"
-          python "$GITHUB_WORKSPACE/scripts/check_test_results.py" "$PWD/logs/erpnext-brazil-fiscal-tests.xml"
+          bench --site test_site run-tests --app brazil_compliance_dfe --test-category all --junit-xml-output "$PWD/logs/brazil-compliance-dfe-tests.xml"
+          python "$GITHUB_WORKSPACE/scripts/check_test_results.py" "$PWD/logs/brazil-compliance-dfe-tests.xml"
       - name: Preserve failure logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

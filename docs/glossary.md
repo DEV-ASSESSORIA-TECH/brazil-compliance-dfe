@@ -1,9 +1,10 @@
 # Glossário
 
-Termos brasileiros e o identificador usado no código. Registre o termo aqui antes de usá-lo no código. Os termos de cadastro e de impostos estão no [glossário do ERPNext Brazil](https://dev-assessoria-tech.github.io/erpnext-brazil/glossary/) e valem também aqui.
+Termos brasileiros e o identificador usado no código. Registre o termo aqui antes de usá-lo no código. Os termos de cadastro e de impostos estão no [glossário do Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/glossary/) e valem também aqui.
 
 | Termo              | Identificador | Significado                                                                               |
 | ------------------ | ------------- | ----------------------------------------------------------------------------------------- |
+| DF-e               | `dfe`         | Documento Fiscal eletrônico: nome comum de NFS-e, NF-e, NFC-e e outros                    |
 | NFS-e              | `nfse`        | Nota Fiscal de Serviço eletrônica                                                         |
 | DPS                | `dps`         | Declaração de Prestação de Serviços: o documento que o prestador envia para gerar a NFS-e |
 | DANFSe             | `danfse`      | Documento Auxiliar da NFS-e, em PDF                                                       |

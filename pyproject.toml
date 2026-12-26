@@ -1,5 +1,5 @@
 [project]
-name = "erpnext_brazil_fiscal"
+name = "brazil_compliance_dfe"
 authors = [
     { name = "ASSESSORIA TECNOLOGIA E GESTÃO", email = "contato@assessoriatech.com" }
 ]
@@ -68,11 +68,11 @@ indent-style = "tab"
 docstring-code-format = true
 
 [project.urls]
-Homepage = "https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/"
-Documentation = "https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/"
-Changelog = "https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal/releases"
-Repository = "https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal"
-"Bug Reports" = "https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal/issues"
+Homepage = "https://dev-assessoria-tech.github.io/brazil-compliance-dfe/"
+Documentation = "https://dev-assessoria-tech.github.io/brazil-compliance-dfe/"
+Changelog = "https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/releases"
+Repository = "https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe"
+"Bug Reports" = "https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/issues"
 
 [tool.flit.sdist]
 include = ["LICENSE"]

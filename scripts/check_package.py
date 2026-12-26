@@ -10,7 +10,7 @@ from email.message import Message
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = "erpnext_brazil_fiscal"
+PACKAGE = "brazil_compliance_dfe"
 
 
 def source_version(source: str) -> str:
@@ -31,7 +31,7 @@ def required_files(root: Path) -> set[str]:
 		raise ValueError("no manifests found in the source tree")
 	resources = {
 		path.relative_to(package).as_posix()
-		for directory in (package / "brazil_fiscal", package / "patches", package / "public")
+		for directory in (package / "brazil_dfe", package / "patches", package / "public")
 		for path in directory.rglob("*")
 		if path.is_file() and path.suffix in {".js", ".json", ".py", ".svg"}
 	}

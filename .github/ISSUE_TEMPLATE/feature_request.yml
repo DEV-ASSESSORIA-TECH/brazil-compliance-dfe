@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Confira antes o [roadmap](https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/roadmap/), o [escopo](https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/#escopo) e as issues existentes.
-        Cadastros, validações e cálculo de tributos ficam no [ERPNext Brazil](https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil/issues/new/choose). Regras específicas de um cliente estão fora do escopo.
+        Confira antes o [roadmap](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/roadmap/), o [escopo](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/#escopo) e as issues existentes.
+        Cadastros, validações e cálculo de tributos ficam no [Brazil Compliance](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/issues/new/choose). Regras específicas de um cliente estão fora do escopo.
   - type: textarea
     id: problem
     attributes:
@@ -25,4 +25,4 @@ body:
     id: native_alternatives
     attributes:
       label: Recursos nativos avaliados
-      description: Campos, DocTypes ou funcionalidades do Frappe, do ERPNext e do ERPNext Brazil que você já avaliou para isso.
+      description: Campos, DocTypes ou funcionalidades do Frappe, do ERPNext e do Brazil Compliance que você já avaliou para isso.

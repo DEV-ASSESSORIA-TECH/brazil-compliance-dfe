@@ -5,15 +5,15 @@ body:
   - type: markdown
     attributes:
       value: |
-        Procure antes na [documentação](https://dev-assessoria-tech.github.io/erpnext-brazil-fiscal/) e nas issues existentes.
+        Procure antes na [documentação](https://dev-assessoria-tech.github.io/brazil-compliance-dfe/) e nas issues existentes.
         Nunca anexe certificados digitais, senhas ou XML de notas reais. Remova dados pessoais (CPF, CNPJ, endereços reais) e informações privadas do site dos exemplos e logs.
-        Relate vulnerabilidades pelo [relato privado de segurança](https://github.com/DEV-ASSESSORIA-TECH/erpnext-brazil-fiscal/security/advisories/new), não por uma issue pública.
+        Relate vulnerabilidades pelo [relato privado de segurança](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/security/advisories/new), não por uma issue pública.
   - type: input
     id: versions
     attributes:
       label: Versões
-      description: Versões ou commits do ERPNext Brazil Fiscal, do ERPNext Brazil, do ERPNext, do Frappe e do frappe-provisioning.
-      placeholder: 'ERPNext Brazil Fiscal: ...; ERPNext Brazil: ...; ERPNext: ...; Frappe: ...; frappe-provisioning: ...'
+      description: Versões ou commits do Brazil Compliance DF-e, do Brazil Compliance, do ERPNext, do Frappe e do frappe-provisioning.
+      placeholder: 'Brazil Compliance DF-e: ...; Brazil Compliance: ...; ERPNext: ...; Frappe: ...; frappe-provisioning: ...'
     validations:
       required: true
   - type: dropdown
