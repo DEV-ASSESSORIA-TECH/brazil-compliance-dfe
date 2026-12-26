@@ -16,7 +16,7 @@ O job Validation plan (`scripts/ci_plan.py`) compara o commit com a base e liga 
 | `scripts/` e `tests/`                                                                                | Linters, Repository scripts e o job que o script atende |
 | `.github/workflows/`, `scripts/ci_plan.py`, `.pre-commit-config.yaml` ou um arquivo não classificado | Todos                                                   |
 
-Execuções agendadas e manuais, um push cuja base não está no histórico (depois de um force push, por exemplo) e um push sem nenhum commit aprovado antes rodam todos os jobs. O pull request do release-please que só altera a versão, o manifesto de release e o `CHANGELOG.md` não roda nenhum dos demais jobs: o push na `main` depois do merge valida a versão antes da publicação.
+Execuções agendadas e manuais, um push cuja base não está no histórico (depois de um force push, por exemplo) e um push sem nenhum commit aprovado antes rodam todos os jobs. O pull request do release-please que só altera a versão, o manifesto de release e o `CHANGELOG.md` não roda nenhum dos demais jobs. O push na `main` depois do merge confere o pacote antes da publicação e pula os testes de servidor, se nada além da versão mudou no código desde o último commit aprovado.
 
 | Job                | O que verifica                                                                                                                                              |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -31,6 +31,12 @@ Execuções agendadas e manuais, um push cuja base não está no histórico (dep
 Os jobs de servidor usam as versões de [compatibilidade](compatibility.md). A execução semanal usa a ponta das branches `version-16` do Frappe e do ERPNext e da `main` do Brazil Compliance. O CI também confere o relatório JUnit: erros, falhas, relatório ausente ou nenhum teste executado reprovam o job mesmo quando o comando retorna 0.
 
 As actions são fixadas por commit, e as ferramentas Python por versão em `requirements/`. O Dependabot propõe atualizações semanais de ambas.
+
+### Cobertura de testes
+
+Os dois jobs de servidor medem a cobertura do código Python e a enviam ao [Codecov](https://codecov.io/gh/DEV-ASSESSORIA-TECH/brazil-compliance-dfe), que a mostra num comentário do pull request. Ela é informativa: não reprova o CI, nem quando o envio falha. A execução semanal não a envia.
+
+O envio não usa token, porque o repositório é público e a organização o dispensa no Codecov. A configuração é a mesma para todos os repositórios da organização e fica no painel do Codecov (Settings → Global YAML), não num `codecov.yml`.
 
 ## Releases
 

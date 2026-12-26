@@ -277,8 +277,18 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app brazil_compliance_dfe --test-category all --junit-xml-output "$PWD/logs/brazil-compliance-dfe-tests.xml"
+          bench --site test_site run-tests --app brazil_compliance_dfe --test-category all --coverage --junit-xml-output "$PWD/logs/brazil-compliance-dfe-tests.xml"
           python "$GITHUB_WORKSPACE/scripts/check_test_results.py" "$PWD/logs/brazil-compliance-dfe-tests.xml"
+      # The scheduled run tests other versions of the dependencies and would replace the coverage of main.
+      # Tokenless: the organization accepts uploads of public repositories. Its settings are in Codecov.
+      - name: Upload coverage
+        if: github.event_name != 'schedule'
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          files: /home/runner/frappe-bench/sites/coverage.xml
+          disable_search: true
+          flags: server
+          name: server-${{ matrix.mode }}
       - name: Preserve failure logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
