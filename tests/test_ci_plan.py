@@ -6,6 +6,11 @@ from unittest import TestCase
 from scripts.ci_plan import ALL, GROUPS, RELEASE_BRANCH, check_results, groups_for, make_plan
 
 REPOSITORY = "owner/brazil-compliance-dfe"
+RELEASE = {
+	"brazil_compliance_dfe/__init__.py": '__version__ = "0.2.0"\n',
+	".release-please-manifest.json": '{".": "0.2.0"}\n',
+	"CHANGELOG.md": "# Changelog\n\n## 0.2.0\n",
+}
 
 
 class TestGroups(TestCase):
@@ -111,6 +116,23 @@ class TestPlan(TestCase):
 			}
 		)
 		self.assertEqual(self.runs(plan), set())
+
+	def test_merged_release_skips_the_server_tests(self):
+		self.repo.commit(RELEASE)
+		plan = self.plan()
+		self.assertEqual(self.runs(plan), {"linters", "package", "docs"})
+		self.assertEqual(plan["groups"]["server"]["reason"], "only the version changed")
+
+	def test_merged_release_with_unvalidated_code_runs_the_server_tests(self):
+		for files in (
+			{"brazil_compliance_dfe/hooks.py": "app_name = 'x'\n"},
+			{"brazil_compliance_dfe/__init__.py": '__version__ = "0.2.0"\nimport os\n'},
+			{"pyproject.toml": "[project]\n"},
+		):
+			with self.subTest(files):
+				self.repo.git("reset", "-q", "--hard", self.base)
+				self.repo.commit(RELEASE | files)
+				self.assertIn("server", self.runs(self.plan()))
 
 	def test_release_branch_with_code_runs_normally(self):
 		plan = self.release({"brazil_compliance_dfe/__init__.py": '__version__ = "0.2.0"\nimport os\n'})

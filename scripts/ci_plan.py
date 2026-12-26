@@ -2,8 +2,9 @@
 
 A pull request is compared with its merge base and a push with the last commit that passed CI on main.
 Scheduled and manual runs, an unknown base and any file this script does not classify run every job.
-A release-please pull request that only changes the version and the changelog runs none of them:
-the push to main after its merge runs every affected job before the release is published.
+A release-please pull request that only changes the version and the changelog runs none of them. The push
+to main after its merge checks the package before the release is published. It skips the server tests: apart
+from the version, the code is the one that passed them.
 """
 
 import json
@@ -155,10 +156,20 @@ def make_plan(
 		return {"changed": changed, "groups": {group: {"run": False, "reason": reason} for group in GROUPS}}
 
 	affected = set().union(*(groups_for(path) for path in changed))
+	reasons = {}
+	if event == "push" and VERSION_MODULE in changed and version_only(base, "HEAD", cwd):
+		# The base of a push passed CI, so the version alone does not need the server tests again.
+		others = set().union(*(groups_for(path) for path in changed if path != VERSION_MODULE))
+		if "server" not in others:
+			affected.discard("server")
+			reasons["server"] = "only the version changed"
 	return {
 		"changed": changed,
 		"groups": {
-			group: {"run": group in affected, "reason": "changed" if group in affected else "unaffected"}
+			group: {
+				"run": group in affected,
+				"reason": "changed" if group in affected else reasons.get(group, "unaffected"),
+			}
 			for group in GROUPS
 		},
 	}
