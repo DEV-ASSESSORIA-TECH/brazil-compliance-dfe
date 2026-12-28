@@ -3,7 +3,7 @@
 import re
 
 import frappe
-from brazil_compliance.legal_name import get_legal_name
+from brazil_compliance.api import get_legal_name
 from frappe import _
 from frappe.core.doctype.version.version import get_diff
 from frappe.model.document import Document
