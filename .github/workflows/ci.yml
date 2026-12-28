@@ -18,6 +18,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  FRAPPE_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.66.0' }}
+  ERPNEXT_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.63.0' }}
+  # Until v0.16.0 is published: then "github.event_name == 'schedule' && 'main' || 'v0.16.0'".
+  BRAZIL_COMPLIANCE_REF: main
+
 jobs:
   changes:
     name: Validation plan
@@ -32,6 +38,9 @@ jobs:
       package: ${{ steps.plan.outputs.package }}
       docs: ${{ steps.plan.outputs.docs }}
       server: ${{ steps.plan.outputs.server }}
+      server_fingerprint: ${{ steps.plan.outputs.server_fingerprint }}
+      server_run: ${{ steps.plan.outputs.server_run }}
+      upgrade: ${{ steps.plan.outputs.upgrade }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,10 +62,11 @@ jobs:
       - name: Select the jobs affected by the change
         id: plan
         env:
+          GH_TOKEN: ${{ github.token }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || steps.validated.outputs.sha }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
         run: python -m scripts.ci_plan
-      # Here because it is the only job that runs on the release pull request.
+      # Here because this job runs on every release pull request.
       - name: Require the changelog section of the version
         run: python -m scripts.release_notes --check
 
@@ -192,7 +202,7 @@ jobs:
         # app: frappe_provisioning also installed as the coordinating app, at a version in the pyproject range.
         mode: [embedded, app]
     # Official Docker images through the AWS Public ECR mirror: Docker Hub limits anonymous pulls from runners.
-    services:
+    services: &services
       redis-cache:
         image: public.ecr.aws/docker/library/redis:7.4-alpine
         ports: ['13000:6379']
@@ -211,33 +221,35 @@ jobs:
       CI: 'Yes'
       TYPE: server
       MODE: ${{ matrix.mode }}
-      FRAPPE_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.66.0' }}
-      ERPNEXT_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.63.0' }}
-      BRAZIL_COMPLIANCE_REF: ${{ github.event_name == 'schedule' && 'main' || 'v0.12.0' }}
       PROVISIONING_APP_REF: v0.6.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - &python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-      - name: Install system tools
+      - &tools
+        name: Install system tools
         run: |
           sudo apt-get update
           sudo apt-get install -y mariadb-client libmariadb-dev pkg-config cron
           npm install --global yarn@1.22.22
           python -m pip install -r requirements/server.txt
-      - name: Configure disposable database client
+      - &database
+        name: Configure disposable database client
         run: |
           cat > "$HOME/.my.cnf" <<'EOF'
           [client]
           skip-ssl
           EOF
-      - name: Initialize disposable bench
+      - &bench
+        name: Initialize disposable bench
         run: |
           bench init --skip-redis-config-generation --skip-assets --frappe-branch "$FRAPPE_REF" --python "$(which python)" ~/frappe-bench
           git -C ~/frappe-bench/apps/frappe rev-parse HEAD
@@ -289,6 +301,16 @@ jobs:
           disable_search: true
           flags: server
           name: server-${{ matrix.mode }}
+      # Proof that these files passed, for the next runs. See scripts/ci_plan.py.
+      - name: Record the approved files
+        if: github.event_name != 'schedule'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-${{ matrix.mode }}-${{ needs.changes.outputs.server_fingerprint }}
+          overwrite: true
+          retention-days: 14
+          if-no-files-found: error
+          path: /home/runner/frappe-bench/sites/coverage.xml
       - name: Preserve failure logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -301,10 +323,109 @@ jobs:
             /home/runner/frappe-bench/logs/
             /home/runner/frappe-bench/sites/test_site/logs/
 
+  coverage:
+    name: Coverage
+    needs: changes
+    # main needs the coverage of its commits even when the tests passed in the pull request.
+    if: github.event_name == 'push' && needs.changes.outputs.server_run != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: server-*-${{ needs.changes.outputs.server_fingerprint }}
+          path: coverage
+          run-id: ${{ needs.changes.outputs.server_run }}
+          github-token: ${{ github.token }}
+      - run: mv coverage/server-embedded-* coverage/embedded && mv coverage/server-app-* coverage/app
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          files: coverage/embedded/coverage.xml
+          disable_search: true
+          flags: server
+          name: server-embedded
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          files: coverage/app/coverage.xml
+          disable_search: true
+          flags: server
+          name: server-app
+
+  upgrade:
+    name: Upgrade
+    needs: changes
+    if: needs.changes.outputs.upgrade == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services: *services
+    env:
+      CI: 'Yes'
+      TYPE: server
+      VALUES: ${{ github.workspace }}/.cache/upgrade.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - *python
+      - *node
+      - *tools
+      - *database
+      - *bench
+      - name: Use the last published version
+        working-directory: /home/runner/frappe-bench
+        run: |
+          published=$(git -C "$GITHUB_WORKSPACE" tag --list 'v*' --sort=-version:refname | head -n 1)
+          echo "Upgrade from $published" | tee -a "$GITHUB_STEP_SUMMARY"
+          bench get-app --skip-assets --branch "$ERPNEXT_REF" https://github.com/frappe/erpnext
+          # The first version in the range that the published one accepts.
+          compliance=$(git -C "$GITHUB_WORKSPACE" show "$published:pyproject.toml" | sed -n 's/^brazil_compliance = ">=\([0-9.]*\),.*/v\1/p')
+          bench get-app --skip-assets --branch "$compliance" https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance
+          bench get-app --skip-assets --branch "$published" brazil_compliance_dfe "$GITHUB_WORKSPACE"
+          bench setup requirements --dev
+          bench new-site --db-root-password root --admin-password admin test_site
+          bench --site test_site install-app erpnext
+          # Also installs brazil_compliance, from required_apps.
+          bench --site test_site install-app brazil_compliance_dfe
+          mkdir -p "$(dirname "$VALUES")"
+          cd sites
+          ../env/bin/python "$GITHUB_WORKSPACE/scripts/check_upgrade.py" create --site test_site --values "$VALUES"
+      - name: Migrate to the new version
+        working-directory: /home/runner/frappe-bench
+        run: |
+          git -C apps/brazil_compliance fetch https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance "$BRAZIL_COMPLIANCE_REF"
+          git -C apps/brazil_compliance checkout FETCH_HEAD
+          git -C apps/brazil_compliance_dfe fetch "$GITHUB_WORKSPACE" HEAD
+          git -C apps/brazil_compliance_dfe checkout FETCH_HEAD
+          bench setup requirements --dev
+          env/bin/pip check
+          bench --site test_site migrate
+      - name: Compare the data and issue the documents that were waiting
+        working-directory: /home/runner/frappe-bench/sites
+        run: ../env/bin/python "$GITHUB_WORKSPACE/scripts/check_upgrade.py" check --site test_site --values "$VALUES"
+      - name: Preserve failure logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: upgrade-logs
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            /home/runner/frappe-bench/logs/
+            /home/runner/frappe-bench/sites/test_site/logs/
+
   required:
     name: Required checks
     if: always()
-    needs: [changes, linters, scripts, package, docs, server]
+    needs: [changes, linters, scripts, package, docs, server, upgrade]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
