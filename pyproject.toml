@@ -24,7 +24,7 @@ build-backend = "flit_core.buildapi"
 frappe = ">=16.0.0,<17.0.0"
 erpnext = ">=16.0.0,<17.0.0"
 # Before 1.0 a minor release can break compatibility: raise the bound on purpose.
-brazil_compliance = ">=0.12.0,<0.13.0"
+brazil_compliance = ">=0.16.0,<0.17.0"
 
 [tool.ruff]
 line-length = 110

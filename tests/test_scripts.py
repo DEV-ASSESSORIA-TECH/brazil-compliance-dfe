@@ -8,6 +8,7 @@ from email.message import Message
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import MagicMock, patch
 
 from scripts import check_package
 from scripts.check_test_results import check as check_test_results
@@ -43,6 +44,27 @@ class TestCheckTestResults(TestCase):
 			)
 			with self.assertRaises(ValueError):
 				check_test_results(path)
+
+
+class TestCheckUpgrade(TestCase):
+	def test_differences(self):
+		# The functions that need a site run in the Upgrade job.
+		modules = dict.fromkeys(("frappe", "frappe.utils", "freezegun"), MagicMock())
+		with patch.dict(sys.modules, modules):
+			from scripts.check_upgrade import get_differences
+		before = {"Item": {"A": {"rate": "1", "note": "x"}, "B": {"rate": "2"}}}
+		self.assertEqual(
+			get_differences(before, {**before, "Item": {**before["Item"], "C": {}}, "Account": {}}), []
+		)
+		after = {"Item": {"A": {"rate": "3", "new": "y"}}}
+		self.assertEqual(
+			get_differences(before, after),
+			[
+				"Item A: rate was '1' and is '3'",
+				"Item A: note was 'x' and is None",
+				"Item B: missing",
+			],
+		)
 
 
 class TestCheckPackage(TestCase):

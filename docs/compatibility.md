@@ -10,7 +10,7 @@ O CI instala o app num site novo e roda todos os testes com estas versões:
 | ------------------- | ------------------------------------------------------------ |
 | Frappe              | v16.66.0                                                     |
 | ERPNext             | v16.63.0                                                     |
-| Brazil Compliance   | v0.12.0 (aceita `>=0.12,<0.13`)                              |
+| Brazil Compliance   | v0.16.0 (aceita `>=0.16,<0.17`)                              |
 | Python              | 3.14                                                         |
 | MariaDB             | 11.8                                                         |
 | frappe-provisioning | `>=0.6,<0.7` (dependência Python); app coordenador em v0.6.0 |

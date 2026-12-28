@@ -2,19 +2,27 @@
 
 A pull request is compared with its merge base and a push with the last commit that passed CI on main.
 Scheduled and manual runs, an unknown base and any file this script does not classify run every job.
-A release-please pull request that only changes the version and the changelog runs none of them. The push
-to main after its merge checks the package before the release is published. It skips the server tests: apart
-from the version, the code is the one that passed them.
+
+The server tests do not run again on files that already passed them, in another commit of the pull request or
+in the pull request that was merged: each server job that passes leaves an artifact named after the
+fingerprint of the files that affect it.
+
+A release-please pull request that only changes the version and the changelog runs only the upgrade from the
+last published version. The push to main after its merge checks the package before the release is published. It
+skips the server tests: apart from the version, the code is the one that passed them.
 """
 
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
 
-GROUPS = ("linters", "scripts", "package", "docs", "server")
+GROUPS = ("linters", "scripts", "package", "docs", "server", "upgrade")
 ALL = frozenset(GROUPS)
+# Modes of the server job, in its matrix.
+SERVER_MODES = ("embedded", "app")
 
 RELEASE_BRANCH = "release-please--branches--main"
 RELEASE_MANIFEST = ".release-please-manifest.json"
@@ -30,11 +38,12 @@ FILES = {
 	"zensical.toml": {"docs"},
 	"requirements/docs.txt": {"docs"},
 	"requirements/ci.txt": {"linters", "scripts", "package"},
-	"requirements/server.txt": {"server"},
+	"requirements/server.txt": {"server", "upgrade"},
 	"scripts/check_docs.py": {"linters", "scripts", "docs"},
 	"scripts/check_site.py": {"linters", "scripts", "docs"},
 	"scripts/check_package.py": {"linters", "scripts", "package"},
 	"scripts/check_test_results.py": {"linters", "scripts", "server"},
+	"scripts/check_upgrade.py": {"linters", "scripts", "upgrade"},
 	"scripts/release_notes.py": {"linters", "scripts"},
 	"scripts/ci_plan.py": ALL,
 	".pre-commit-config.yaml": ALL,
@@ -81,6 +90,39 @@ def show(ref: str, path: str, cwd=None) -> str | None:
 def changed_files(base: str, head: str = "HEAD", cwd=None) -> list[str]:
 	output = git("diff", "--name-only", "--no-renames", "-z", base, head, cwd=cwd)
 	return [path for path in output.split("\0") if path]
+
+
+def get_fingerprint(group: str, cwd=None) -> str:
+	"""Identity of the files that affect `group` in the commit under test."""
+	files = [
+		entry
+		for entry in git("ls-tree", "-rz", "--full-tree", "HEAD", cwd=cwd).split("\0")
+		if entry and group in groups_for(entry.split("\t", 1)[1])
+	]
+	return hashlib.sha256("\0".join(files).encode()).hexdigest()
+
+
+def find_server_run(fingerprint: str, repository: str) -> int | None:
+	"""Run in which every server job passed with these files. Without an answer, the tests run."""
+	runs = []
+	try:
+		for mode in SERVER_MODES:
+			path = f"repos/{repository}/actions/artifacts?name=server-{mode}-{fingerprint}&per_page=100"
+			answer = subprocess.check_output(["gh", "api", path], text=True)
+			runs.append(
+				{
+					artifact["workflow_run"]["id"]
+					for artifact in json.loads(answer)["artifacts"]
+					# A fork can run a changed workflow and leave an artifact with any name.
+					if not artifact["expired"]
+					and artifact["workflow_run"]["head_repository_id"]
+					== artifact["workflow_run"]["repository_id"]
+				}
+			)
+	except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError) as error:
+		print(f"::warning::previous server tests not found: {error!r}")
+		return None
+	return max(set.intersection(*runs), default=None)
 
 
 def version_only(base: str, head: str, cwd=None) -> bool:
@@ -145,18 +187,22 @@ def make_plan(
 		# A base that is not in the history, after a force push for example.
 		return everything("comparison base not available")
 
-	if (
+	release = (
 		event == "pull_request"
 		and head_ref == RELEASE_BRANCH
-		and repository
+		and bool(repository)
 		and head_repository == repository
-		and release_only(base, changed, cwd=cwd)
-	):
-		reason = "release metadata; validated on main after the merge"
-		return {"changed": changed, "groups": {group: {"run": False, "reason": reason} for group in GROUPS}}
-
+	)
 	affected = set().union(*(groups_for(path) for path in changed))
 	reasons = {}
+	if release and release_only(base, changed, cwd=cwd):
+		affected = set()
+		reasons = dict.fromkeys(GROUPS, "release metadata; validated on main after the merge")
+	if release:
+		affected.add("upgrade")
+	elif event == "push":
+		affected.discard("upgrade")
+		reasons["upgrade"] = "runs before the merge"
 	if event == "push" and VERSION_MODULE in changed and version_only(base, "HEAD", cwd):
 		# The base of a push passed CI, so the version alone does not need the server tests again.
 		others = set().union(*(groups_for(path) for path in changed if path != VERSION_MODULE))
@@ -175,10 +221,23 @@ def make_plan(
 	}
 
 
+def reuse_server_tests(plan: dict, repository: str, cwd=None) -> None:
+	"""Skip the server tests when these files already passed them, and point to the run."""
+	server = plan["groups"]["server"]
+	# Without a comparison, the run is a full one.
+	if not server["run"] or plan["changed"] is None:
+		return
+	if run := find_server_run(plan["server_fingerprint"], repository):
+		server.update(run=False, reason=f"the same files passed in the run {run}")
+		plan["server_run"] = run
+
+
 def emit(plan: dict) -> None:
 	print(json.dumps(plan, indent=2))
 	if output := os.environ.get("GITHUB_OUTPUT"):
 		with open(output, "a") as stream:
+			for name in ("server_fingerprint", "server_run"):
+				stream.write(f"{name}={plan.get(name, '')}\n")
 			for group, decision in plan["groups"].items():
 				stream.write(f"{group}={str(decision['run']).lower()}\n")
 	if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
@@ -223,6 +282,9 @@ def main() -> int:
 		head_repository=os.environ.get("HEAD_REPOSITORY"),
 		repository=os.environ.get("GITHUB_REPOSITORY"),
 	)
+	plan["server_fingerprint"] = get_fingerprint("server")
+	if repository := os.environ.get("GITHUB_REPOSITORY"):
+		reuse_server_tests(plan, repository)
 	emit(plan)
 	return 0
 
