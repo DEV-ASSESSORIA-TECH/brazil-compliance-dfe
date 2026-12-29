@@ -21,7 +21,7 @@ concurrency:
 env:
   FRAPPE_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.66.0' }}
   ERPNEXT_REF: ${{ github.event_name == 'schedule' && 'version-16' || 'v16.63.0' }}
-  # Until v0.16.0 is published: then "github.event_name == 'schedule' && 'main' || 'v0.16.0'".
+  # Until v0.17.0 is published: then "github.event_name == 'schedule' && 'main' || 'v0.17.0'".
   BRAZIL_COMPLIANCE_REF: main
 
 jobs:

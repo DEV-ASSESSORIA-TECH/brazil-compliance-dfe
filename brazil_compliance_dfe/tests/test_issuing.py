@@ -313,10 +313,19 @@ class TestIssuing(FiscalTestCase):
 	def test_query_by_another_user_notifies_the_sender(self):
 		self.provider(issue=[NoAnswer()], query=[Answer(REJECTED, message="<img src=x onerror=alert(1)>")])
 		self.send()
-		with patch.object(issuing, "get_sender", return_value="Guest"):
+		# Not Guest: Frappe does not notify it.
+		sender = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": "sender@example.com",
+				"first_name": "Sender",
+				"send_welcome_email": 0,
+			}
+		).insert()
+		with patch.object(issuing, "get_sender", return_value=sender.name):
 			self.assertEqual(issuing.query(self.doc.name), "Rejected")
 		(notification,) = self.notifications()
-		self.assertEqual(notification.for_user, "Guest")
+		self.assertEqual(notification.for_user, sender.name)
 		self.assertNotIn("<img", notification.subject)
 
 	def test_query_by_the_sender_does_not_notify(self):

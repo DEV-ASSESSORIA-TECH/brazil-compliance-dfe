@@ -38,6 +38,8 @@ doc_events = {
 # Also recovers what a restart of the server or of Redis took out of the queue.
 scheduler_events = {"cron": {"*/5 * * * *": ["brazil_compliance_dfe.issuing.enqueue_due"]}}
 
+doctype_js = {"Sales Invoice": "public/js/sales_invoice.js"}
+
 override_doctype_dashboards = {
 	"Sales Invoice": "brazil_compliance_dfe.dashboards.get_sales_invoice_dashboard"
 }

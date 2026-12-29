@@ -99,6 +99,28 @@ class FiscalTestCase(IntegrationTestCase):
 			row.db_insert()
 		return invoice
 
+	def new_divided_invoice(self):
+		"""Submitted invoice with two NFS-e: the row of each one, as Brazil Compliance saves it."""
+		invoice = self.new_invoice((SOFTWARE, 600), (WORKS, 300), (None, 50), (SOFTWARE, 400))
+		for item, number in zip(invoice.items, (1, 2, 0, 1), strict=True):
+			item.db_set("br_service_number", number)
+		for number, (service, base, rate, withheld) in enumerate(
+			((SOFTWARE, 1000, 2, 0), (WORKS, 300, 5, 1)), start=1
+		):
+			invoice.append(
+				"br_services",
+				{
+					"idx": number,
+					"national_service": service,
+					"net_amount": base,
+					"iss_base": base,
+					"iss_rate": rate,
+					"iss_amount": base * rate / 100,
+					"iss_withheld": withheld,
+				},
+			).db_insert()
+		return invoice
+
 	def new_document(self, invoice=None, **values):
 		return frappe.get_doc(
 			{
