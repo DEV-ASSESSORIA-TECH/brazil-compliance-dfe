@@ -9,6 +9,7 @@ frappe.ui.form.on("BR Fiscal Document", {
 			frm.disable_form();
 		}
 		add_provider_buttons(frm);
+		show_attachments(frm);
 	},
 
 	direction(frm) {
@@ -22,6 +23,27 @@ frappe.ui.form.on("BR Fiscal Document", {
 // The server sets it too, but the party is chosen before the first save.
 function set_party_type(frm) {
 	frm.set_value("party_type", frm.doc.direction === "Received" ? "Supplier" : "Customer");
+}
+
+// `hide_toolbar` hides the sidebar, where the framework lists the attachments: the XML and the PDF of a
+// received document are only there. The same component goes to the form.
+function show_attachments(frm) {
+	const $parent = $(`<div class="form-attachments px-0">
+		<div class="attachments-actions">
+			<a class="explore-link">${__("Attachments")}</a>
+			${frappe.ui.button.html({
+				icon: "plus",
+				variant: "ghost",
+				title: __("Add attachment"),
+				css_class: "add-attachment-btn",
+			})}
+		</div>
+		<a class="show-all-btn hidden">${__("Show All")}</a>
+	</div>`);
+	frm.get_field("attachments_html").$wrapper.empty().append($parent);
+	// The fields and the uploader of the framework also use `frm.attachments`.
+	frm.attachments = new frappe.ui.form.Attachments({ parent: $parent, frm });
+	frm.attachments.refresh();
 }
 
 function add_provider_buttons(frm) {
