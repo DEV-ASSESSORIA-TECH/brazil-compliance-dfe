@@ -63,7 +63,7 @@ O documento começa no ambiente de **Testes**, sem valor jurídico. **Produção
 
 ## Documentos recebidos
 
-Com o sentido **Recebido**, o documento é cadastrado à mão ou pela API, com a chave de acesso, o fornecedor, os itens e os tributos. Ele já entra como **Autorizado** e não pode ser alterado depois. A mesma chave é aceita uma vez por empresa. O XML e o PDF podem ser incluídos como anexos, sempre privados.
+Com o sentido **Recebido**, o documento é cadastrado à mão ou pela API, com a chave de acesso, o fornecedor, os itens e os tributos. Ele já entra como **Autorizado** e não pode ser alterado depois. A mesma chave é aceita uma vez por empresa. O XML e o PDF podem ser incluídos em **Anexos**, no próprio formulário, sempre privados.
 
 ## Tributos
 

@@ -3,6 +3,7 @@
  "allow_rename": 0,
  "creation": "2026-12-26 12:00:00.000000",
  "doctype": "DocType",
+ "hide_toolbar": 1,
  "engine": "InnoDB",
  "field_order": [
   "document_type",
@@ -24,6 +25,8 @@
   "cancellation_xml_file",
   "files_column",
   "pdf_file",
+  "attachments_section",
+  "attachments_html",
   "queue_section",
   "needs_attention",
   "attempts",
@@ -31,13 +34,13 @@
   "queue_column",
   "last_error",
   "parties_section",
-  "company_legal_name",
-  "company_tax_id",
-  "party_column",
   "party_type",
   "party",
+  "company_legal_name",
+  "party_column",
   "party_name",
   "party_tax_id",
+  "company_tax_id",
   "items_section",
   "items",
   "total",
@@ -203,6 +206,15 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "attachments_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "attachments_html",
+   "fieldtype": "HTML"
+  },
+  {
    "depends_on": "eval:doc.next_attempt_at || doc.needs_attention",
    "fieldname": "queue_section",
    "fieldtype": "Section Break",
@@ -253,22 +265,6 @@
    "label": "Parties"
   },
   {
-   "fieldname": "company_legal_name",
-   "fieldtype": "Data",
-   "label": "Company Legal Name",
-   "read_only": 1
-  },
-  {
-   "fieldname": "company_tax_id",
-   "fieldtype": "Data",
-   "label": "Company Tax ID",
-   "read_only": 1
-  },
-  {
-   "fieldname": "party_column",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "party_type",
    "fieldtype": "Link",
    "label": "Party Type",
@@ -281,6 +277,16 @@
    "label": "Party",
    "options": "party_type",
    "read_only_depends_on": "sales_invoice"
+  },
+  {
+   "fieldname": "company_legal_name",
+   "fieldtype": "Data",
+   "label": "Company Legal Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "party_column",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "party_name",
@@ -296,6 +302,12 @@
    "label": "Party Tax ID",
    "read_only_depends_on": "party",
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company_tax_id",
+   "fieldtype": "Data",
+   "label": "Company Tax ID",
+   "read_only": 1
   },
   {
    "fieldname": "items_section",
@@ -353,7 +365,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-26 23:00:00.000000",
+ "modified": "2026-12-29 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Brazil DFe",
  "name": "BR Fiscal Document",

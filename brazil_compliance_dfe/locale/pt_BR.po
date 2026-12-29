@@ -424,3 +424,6 @@ msgstr "Na fila"
 
 msgid "Failed"
 msgstr "Falhou"
+
+msgid "Add attachment"
+msgstr "Adicionar anexo"

@@ -6,6 +6,11 @@ O que muda para quem usa o app em cada versão. O que está previsto fica no [ro
 
 O app muda de licença e passa a exigir o Brazil Compliance 0.16.
 
+### ✨ Novidades
+
+- **Partes do documento em duas colunas:** os dados do parceiro ocupam a largura do formulário, sem espaço vazio. [Ver o documento](fiscal-document.md)
+- **Formulários sem comentários e barra lateral:** o documento fiscal e a configuração de emissão mostram só os seus dados. A situação, os eventos e os anexos ficam no próprio documento. [Ver os arquivos](issuing.md#xml-e-pdf)
+
 ### ⚠️ Ao atualizar
 
 - **Brazil Compliance 0.16:** atualize os dois apps juntos e rode o `bench migrate` uma vez, depois de trocar os dois. [Ver as versões](compatibility.md)

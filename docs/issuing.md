@@ -73,7 +73,7 @@ Num documento cancelado, esse botão só aparece se faltar um dos XML.
 
 Os arquivos do provedor simulado são fictícios: o XML não segue o leiaute oficial, e o PDF traz "sem valor fiscal".
 
-Outros anexos são aceitos em qualquer documento fiscal, desde que privados.
+Outros anexos são aceitos em qualquer documento fiscal já salvo, desde que privados. **Anexos**, no próprio formulário, lista todos e inclui novos.
 
 ## Numeração
 
