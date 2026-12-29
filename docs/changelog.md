@@ -9,6 +9,7 @@ O app muda de licença e passa a exigir o Brazil Compliance 0.16.
 ### ✨ Novidades
 
 - **Partes do documento em duas colunas:** os dados do parceiro ocupam a largura do formulário, sem espaço vazio.
+- **Formulários sem comentários e barra lateral:** o documento fiscal e a configuração de emissão mostram só os seus dados. A situação e os eventos continuam no próprio documento.
 
 ### ⚠️ Ao atualizar
 

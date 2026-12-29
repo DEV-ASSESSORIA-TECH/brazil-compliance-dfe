@@ -1,5 +1,7 @@
 frappe.ui.form.on("BR Fiscal Document", {
 	refresh(frm) {
+		// `hide_toolbar` also hides the menu, which has the actions to delete and duplicate.
+		if (!frm.is_new()) frm.page.show_menu();
 		if (frm.is_new()) {
 			set_party_type(frm);
 		} else if (!["Draft", "Rejected"].includes(frm.doc.status)) {

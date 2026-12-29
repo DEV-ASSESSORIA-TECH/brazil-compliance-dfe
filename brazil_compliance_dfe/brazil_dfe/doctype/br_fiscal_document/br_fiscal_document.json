@@ -3,6 +3,7 @@
  "allow_rename": 0,
  "creation": "2026-12-26 12:00:00.000000",
  "doctype": "DocType",
+ "hide_toolbar": 1,
  "engine": "InnoDB",
  "field_order": [
   "document_type",
@@ -353,7 +354,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-29 12:00:00.000000",
+ "modified": "2026-12-29 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Brazil DFe",
  "name": "BR Fiscal Document",
