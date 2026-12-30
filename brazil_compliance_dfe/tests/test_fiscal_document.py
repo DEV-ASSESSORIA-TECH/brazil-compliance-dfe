@@ -1,6 +1,7 @@
 import frappe
 from frappe.boot import get_module_sidebars
 
+from brazil_compliance_dfe.brazil_dfe.doctype.br_fiscal_document.br_fiscal_document import create_documents
 from brazil_compliance_dfe.dashboards import get_sales_invoice_dashboard
 from brazil_compliance_dfe.tests.utils import NFE_KEY, NFSE_KEY, SOFTWARE, WORKS, FiscalTestCase
 
@@ -39,11 +40,13 @@ class TestFiscalDocument(FiscalTestCase):
 		for values in ({"docstatus": 0}, {"is_return": 1}, {"is_opening": "Yes"}):
 			with self.subTest(values):
 				self.assertRefused("must be submitted", self.new_document, self.new_invoice(**values))
-		for items in ([(None, 10)], [(SOFTWARE, 10), (WORKS, 10)]):
+		for items, message in (
+			([(None, 10)], "no item with a national tax code"),
+			# Submitted before Brazil Compliance separated the services.
+			([(SOFTWARE, 10), (WORKS, 10)], "has 2 national tax codes"),
+		):
 			with self.subTest(items):
-				self.assertRefused(
-					"exactly one national tax code", self.new_document, self.new_invoice(*items)
-				)
+				self.assertRefused(message, self.new_document, self.new_invoice(*items))
 		self.assertRefused("Only an issued NFS-e", self.new_document, document_type="NF-e")
 
 	def test_company_outside_brazil(self):
@@ -138,6 +141,65 @@ class TestFiscalDocument(FiscalTestCase):
 		self.assertRefused("already has the document", self.new_document, invoice)
 		doc.set_status("Cancelled")
 		self.new_document(invoice)
+
+	def test_a_document_for_each_service_of_the_invoice(self):
+		invoice = self.new_divided_invoice()
+		first, second = (
+			frappe.get_doc("BR Fiscal Document", name) for name in create_documents(invoice.name)
+		)
+		self.assertEqual((first.status, first.environment, first.number), ("Draft", "Test", 0))
+		self.assertEqual([row.amount for row in first.items], [600, 400])
+		self.assertEqual([row.national_service for row in second.items], [WORKS])
+		self.assertEqual((first.total, second.total), (1000, 300))
+		self.assertEqual(
+			[(row.base, row.rate, row.amount, row.withheld) for row in first.taxes + second.taxes],
+			[(1000, 2, 20, 0), (300, 5, 15, 1)],
+		)
+		self.assertEqual(create_documents(invoice.name), [])
+		self.assertRefused("The service 1 of .* already has", self.new_document, invoice)
+		self.assertRefused("already has", self.new_document, invoice, service_number=2)
+		self.assertRefused("does not have the service", self.new_document, invoice, service_number=3)
+
+		# Each document has its own number and status, and only the cancelled one gives way to another.
+		for doc in (first, second):
+			doc.set_status("Pending")
+		self.assertEqual((first.number, second.number), (1, 2))
+		first.set_status("Rejected")
+		second.set_status("Authorized", access_key=NFSE_KEY)
+		self.assertEqual(create_documents(invoice.name), [])
+		second.set_status("Cancelled")
+		(name,) = create_documents(invoice.name)
+		self.assertEqual(frappe.db.get_value("BR Fiscal Document", name, "service_number"), 2)
+
+	def test_a_new_document_takes_the_first_free_service(self):
+		invoice = self.new_divided_invoice()
+		self.new_document(invoice, service_number=1)
+		doc = self.new_document(invoice)
+		self.assertEqual((doc.service_number, doc.total), (2, 300))
+		# The service belongs to the invoice.
+		doc.sales_invoice = self.new_invoice().name
+		doc.save()
+		self.assertEqual((doc.service_number, doc.total), (1, 1000))
+
+	def test_number_of_the_service_as_text(self):
+		for number, expected in ((1, 1), ("1", 1), ("2", 2), (0, 1), ("0", 1), ("", 1)):
+			with self.subTest(number=number):
+				doc = self.new_document(self.new_divided_invoice(), service_number=number)
+				self.assertEqual(doc.service_number, expected)
+
+	def test_document_from_before_the_number_of_the_service(self):
+		invoice = self.new_invoice()
+		doc = self.new_document(invoice)
+		doc.db_set("service_number", 0)
+		self.assertEqual(create_documents(invoice.name), [])
+		doc.save()
+		self.assertEqual(doc.service_number, 1)
+
+	def test_drafts_are_created_only_by_who_can_create_them(self):
+		invoice = self.new_divided_invoice()
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError):
+			create_documents(invoice.name)
 
 	def test_authorization_requires_a_valid_key(self):
 		doc = self.new_document()

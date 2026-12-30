@@ -3,7 +3,7 @@
 import re
 
 import frappe
-from brazil_compliance.api import get_legal_name
+from brazil_compliance.api import get_invoice_services, get_legal_name
 from frappe import _
 from frappe.core.doctype.version.version import get_diff
 from frappe.model.document import Document
@@ -258,27 +258,12 @@ class BRFiscalDocument(Document):
 		)
 
 	def copy_sales_invoice(self) -> None:
-		"""Company, customer, services and ISS of the invoice, in the currency of the company."""
+		"""Company, customer, items and ISS of one service of the invoice, in the currency of the company."""
 		if self.direction != "Issued" or self.document_type != "NFS-e":
 			frappe.throw(_("Only an issued NFS-e comes from a Sales Invoice"))
 		# The lock makes a simultaneous document of the same invoice wait, and then find this one.
 		invoice = frappe.get_doc("Sales Invoice", self.sales_invoice, for_update=True)
-		invoice.check_permission("read")
-		services = [row for row in invoice.items if row.br_national_service]
-		if invoice.docstatus != 1 or invoice.is_return or invoice.is_opening == "Yes":
-			frappe.throw(
-				_("{0} must be submitted, and not be a return or an opening invoice").format(
-					frappe.bold(invoice.name)
-				),
-				title=_("Invalid Sales Invoice"),
-			)
-		if len({row.br_national_service for row in services}) != 1:
-			frappe.throw(
-				_("An NFS-e has exactly one national tax code, and {0} has {1}").format(
-					frappe.bold(invoice.name), len({row.br_national_service for row in services})
-				),
-				title=_("Invalid Sales Invoice"),
-			)
+		service = self.get_service(get_services(invoice))
 		self.validate_single_document()
 
 		self.company = invoice.company
@@ -290,44 +275,58 @@ class BRFiscalDocument(Document):
 					"item_code": row.item_code,
 					"description": strip_html(row.description or "").strip() or row.item_name,
 					"national_service": row.br_national_service,
-					"nbs": frappe.get_cached_value("Item", row.item_code, "br_nbs")
-					if row.item_code
-					else None,
+					"nbs": row.get("br_nbs")
+					or (row.item_code and frappe.get_cached_value("Item", row.item_code, "br_nbs")),
 					"qty": row.qty,
 					"uom": row.uom,
 					"rate": row.base_net_rate,
 					"amount": row.base_net_amount,
 					"sales_invoice_item": row.name,
 				}
-				for row in services
+				for row in invoice.items
+				if row.name in service.item_rows
 			],
 		)
 		iss = {
 			"tax": "ISS",
-			"withheld": invoice.br_iss_withheld,
-			"base": invoice.br_iss_base,
-			"rate": invoice.br_iss_rate,
-			"amount": invoice.br_iss_amount,
+			"withheld": service.iss_withheld,
+			"base": service.iss_base,
+			"rate": service.iss_rate,
+			"amount": service.iss_amount,
 		}
-		self.set_rows("taxes", [iss] if invoice.br_iss_base else [])
+		self.set_rows("taxes", [iss] if service.iss_base else [])
+
+	def get_service(self, services: list):
+		"""The service of this document: the chosen one, or the first without a document."""
+		# The API can send it as text.
+		self.service_number = cint(self.service_number)
+		before = self.get_doc_before_save()
+		if before and before.sales_invoice != self.sales_invoice:
+			# The number belongs to the other invoice.
+			self.service_number = 0
+		if not self.service_number:
+			documents = get_documents(self.sales_invoice, self.document_type, self.environment, self.name)
+			free = (service.number for service in services if service.number not in documents)
+			self.service_number = next(free, services[0].number)
+		for service in services:
+			if service.number == self.service_number:
+				return service
+		frappe.throw(
+			_("{0} does not have the service {1}").format(
+				frappe.bold(self.sales_invoice), frappe.bold(self.service_number)
+			),
+			title=_("Invalid Service"),
+		)
 
 	def validate_single_document(self) -> None:
-		"""One invoice never has two documents that are, or can become, valid in the same environment."""
-		other = frappe.db.get_value(
-			self.doctype,
-			{
-				"sales_invoice": self.sales_invoice,
-				"document_type": self.document_type,
-				"environment": self.environment,
-				"status": ("not in", CLOSED),
-				"name": ("!=", self.name or ""),
-			},
-			for_update=True,
-		)
-		if other:
+		"""One service never has two documents that are, or can become, valid in the same environment."""
+		documents = get_documents(self.sales_invoice, self.document_type, self.environment, self.name)
+		if other := documents.get(self.service_number):
 			frappe.throw(
-				_("{0} already has the document {1}").format(
-					frappe.bold(self.sales_invoice), frappe.utils.get_link_to_form(self.doctype, other)
+				_("The service {0} of {1} already has the document {2}").format(
+					self.service_number,
+					frappe.bold(self.sales_invoice),
+					frappe.utils.get_link_to_form(self.doctype, other),
 				),
 				title=_("Duplicate Fiscal Document"),
 			)
@@ -375,6 +374,74 @@ class BRFiscalDocument(Document):
 				_("A document with status {0} cannot be deleted").format(frappe.bold(_(self.status))),
 				title=_("Document Already Sent"),
 			)
+
+
+def get_services(invoice) -> list:
+	"""What each NFS-e of a Sales Invoice has. Refuses an invoice that cannot have documents."""
+	invoice.check_permission("read")
+	if invoice.docstatus != 1 or invoice.is_return or invoice.is_opening == "Yes":
+		frappe.throw(
+			_("{0} must be submitted, and not be a return or an opening invoice").format(
+				frappe.bold(invoice.name)
+			),
+			title=_("Invalid Sales Invoice"),
+		)
+	services = get_invoice_services(invoice)
+	if not services:
+		codes = {row.br_national_service for row in invoice.items if row.br_national_service}
+		if codes:
+			message = _(
+				"{0} has {1} national tax codes and was submitted before they were separated. Cancel and amend it."
+			).format(frappe.bold(invoice.name), len(codes))
+		else:
+			message = _("{0} has no item with a national tax code").format(frappe.bold(invoice.name))
+		frappe.throw(message, title=_("Invalid Sales Invoice"))
+	return services
+
+
+def get_documents(sales_invoice: str, document_type: str, environment: str, except_name=None) -> dict:
+	"""Documents of the invoice that are, or can become, valid, by the number of their service."""
+	documents = frappe.db.get_values(
+		"BR Fiscal Document",
+		{
+			"sales_invoice": sales_invoice,
+			"document_type": document_type,
+			"environment": environment,
+			"status": ("not in", CLOSED),
+			"name": ("!=", except_name or ""),
+		},
+		["name", "service_number"],
+		as_dict=True,
+		for_update=True,
+	)
+	# A document from before the field is of the only service that its invoice has.
+	return {row.service_number or 1: row.name for row in documents}
+
+
+@frappe.whitelist(methods=["POST"])
+def create_documents(sales_invoice: str, environment: str = "Test") -> list[str]:
+	"""Create a draft of an NFS-e for each service of the invoice that has none. Nothing is sent."""
+	frappe.has_permission("BR Fiscal Document", "create", throw=True)
+	# The same lock of `copy_sales_invoice`: two simultaneous calls do not create the same drafts.
+	invoice = frappe.get_doc("Sales Invoice", sales_invoice, for_update=True)
+	services = get_services(invoice)
+	documents = get_documents(invoice.name, "NFS-e", environment)
+	return [
+		frappe.get_doc(
+			{
+				"doctype": "BR Fiscal Document",
+				"document_type": "NFS-e",
+				"environment": environment,
+				"company": invoice.company,
+				"sales_invoice": invoice.name,
+				"service_number": service.number,
+			}
+		)
+		.insert()
+		.name
+		for service in services
+		if service.number not in documents
+	]
 
 
 def on_doctype_update():

@@ -12,12 +12,15 @@ O único provedor é o [simulado](issuing.md), que não emite notas de verdade.
 ## Criar a partir da fatura
 
 1. Abra uma fatura de venda já enviada.
-1. Em **Conexões**, no grupo **Documentos Fiscais**, clique em **+**.
-1. Salve. O documento copia da fatura a empresa, o cliente, os serviços e o ISS.
+1. Clique em **Criar > Rascunhos de NFS-e**. O app cria um rascunho para cada NFS-e da fatura, no ambiente de Testes, e não envia nada.
+
+Uma fatura com serviços de códigos diferentes tem [várias NFS-e](https://dev-assessoria-tech.github.io/brazil-compliance/invoice-services/), e cada documento copia os itens, o valor e o ISS de uma delas. O **Serviço da Fatura** diz de qual linha ele é. Clicar de novo cria só os que faltam.
+
+Para criar um de cada vez, use o **+** do grupo **Documentos Fiscais**, em **Conexões**, e salve. Sem o **Serviço da Fatura**, o documento fica com o primeiro que ainda não tem outro.
 
 ![Aba Conexões da fatura de venda, com o grupo Documentos Fiscais](assets/screenshots/sales-invoice-connections.png){ width="700" }
 
-A fatura precisa ter itens com exatamente um [código de tributação nacional](https://dev-assessoria-tech.github.io/brazil-compliance/services/), como a NFS-e exige. Itens sem o código ficam de fora. Devoluções e faturas de abertura não são aceitas. Enviar a fatura não cria o documento, e cancelar a fatura não o cancela.
+A fatura precisa ter itens com [código de tributação nacional](https://dev-assessoria-tech.github.io/brazil-compliance/services/). Itens sem o código ficam de fora. Uma fatura com vários códigos, enviada antes do Brazil Compliance 0.17, é recusada: cancele e corrija a fatura. Devoluções e faturas de abertura não são aceitas. Enviar a fatura não cria o documento, e cancelar a fatura não o cancela.
 
 Enquanto o documento está em **Rascunho** ou **Rejeitado**, cada gravação copia os dados de novo. Depois do envio, uma mudança no cadastro não altera o documento.
 
@@ -55,7 +58,7 @@ stateDiagram-v2
 
 Cada mudança de situação fica em **Eventos**, com data, usuário, código e mensagem da resposta. A situação, a série, o número, a chave de acesso, os eventos e os [arquivos](issuing.md#xml-e-pdf) não são alterados manualmente, nem pela API.
 
-Uma fatura tem um só documento por tipo e ambiente. Outro só é aceito depois que o anterior é cancelado ou substituído.
+Cada serviço da fatura tem um só documento por tipo e ambiente. Outro só é aceito depois que o anterior é cancelado ou substituído. Rejeitar ou cancelar um documento não muda os outros da fatura.
 
 ## Ambiente
 
@@ -82,6 +85,10 @@ Cada tributo é uma linha, com base, alíquota, valor e retenção. O CST e a cl
 Os valores estão na moeda da empresa. Em Python, a situação muda só por `set_status`, que valida a transição, registra o evento e grava:
 
 ```python
+from brazil_compliance_dfe.brazil_dfe.doctype.br_fiscal_document.br_fiscal_document import create_documents
+
+create_documents(sales_invoice)  # rascunhos das NFS-e que faltam; devolve os nomes
+
 doc = frappe.get_doc("BR Fiscal Document", name)
 doc.set_status("Pending")  # recebe a série e o número e entra na fila
 doc.set_status("Rejected", code="E0014", message="...")

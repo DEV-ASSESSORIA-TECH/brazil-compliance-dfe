@@ -24,19 +24,20 @@ flowchart LR
 
 ## Componentes
 
-| Arquivo                                 | Responsabilidade                                                                                                                                    | Documentação                           |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `brazil_compliance_dfe/hooks.py`        | Declara os apps exigidos, os hooks de instalação e migração e `provisioning_manifests`.                                                             | —                                      |
-| `brazil_compliance_dfe/provisioning.py` | Aplica os manifestos do app, com lock, commit e rollback.                                                                                           | [Provisionamento](provisioning.md)     |
-| `brazil_compliance_dfe/manifests/`      | Declara os campos que o app acrescenta a DocTypes do ERPNext. Nenhum campo está declarado.                                                          | [Provisionamento](provisioning.md)     |
-| `brazil_compliance_dfe/brazil_dfe/`     | Módulo Frappe do app. `BR Fiscal Document` é o registro central. As telas abrem no menu **BR** do Brazil Compliance, pelo hook `brazil_menu_items`. | [Documento fiscal](fiscal-document.md) |
-| `brazil_compliance_dfe/numbering.py`    | Séries e números por CNPJ, tipo e ambiente.                                                                                                         | [Emissão](issuing.md)                  |
-| `brazil_compliance_dfe/issuing.py`      | Fila de envio, consulta e cancelamento. É o único que chama os provedores.                                                                          | [Emissão](issuing.md)                  |
-| `brazil_compliance_dfe/files.py`        | XML e PDF do provedor, guardados como anexos privados que não mudam.                                                                                | [Emissão](issuing.md)                  |
-| `brazil_compliance_dfe/providers/`      | Um adaptador por provedor, com a interface em `base.py`. O provedor simulado é o único.                                                             | [Emissão](issuing.md)                  |
-| `brazil_compliance_dfe/locale/pt_BR.po` | Traduz os textos do app.                                                                                                                            | —                                      |
-| `brazil_compliance_dfe/patches.txt`     | Migrações de dados, rodadas no `bench migrate`.                                                                                                     | —                                      |
-| `brazil_compliance_dfe/dashboards.py`   | Mostra os documentos fiscais nas conexões da Sales Invoice.                                                                                         | [Documento fiscal](fiscal-document.md) |
+| Arquivo                                            | Responsabilidade                                                                                                                                    | Documentação                           |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `brazil_compliance_dfe/hooks.py`                   | Declara os apps exigidos, os hooks de instalação e migração e `provisioning_manifests`.                                                             | —                                      |
+| `brazil_compliance_dfe/provisioning.py`            | Aplica os manifestos do app, com lock, commit e rollback.                                                                                           | [Provisionamento](provisioning.md)     |
+| `brazil_compliance_dfe/manifests/`                 | Declara os campos que o app acrescenta a DocTypes do ERPNext. Nenhum campo está declarado.                                                          | [Provisionamento](provisioning.md)     |
+| `brazil_compliance_dfe/brazil_dfe/`                | Módulo Frappe do app. `BR Fiscal Document` é o registro central. As telas abrem no menu **BR** do Brazil Compliance, pelo hook `brazil_menu_items`. | [Documento fiscal](fiscal-document.md) |
+| `brazil_compliance_dfe/numbering.py`               | Séries e números por CNPJ, tipo e ambiente.                                                                                                         | [Emissão](issuing.md)                  |
+| `brazil_compliance_dfe/issuing.py`                 | Fila de envio, consulta e cancelamento. É o único que chama os provedores.                                                                          | [Emissão](issuing.md)                  |
+| `brazil_compliance_dfe/files.py`                   | XML e PDF do provedor, guardados como anexos privados que não mudam.                                                                                | [Emissão](issuing.md)                  |
+| `brazil_compliance_dfe/providers/`                 | Um adaptador por provedor, com a interface em `base.py`. O provedor simulado é o único.                                                             | [Emissão](issuing.md)                  |
+| `brazil_compliance_dfe/locale/pt_BR.po`            | Traduz os textos do app.                                                                                                                            | —                                      |
+| `brazil_compliance_dfe/patches.txt`                | Migrações de dados, rodadas no `bench migrate`.                                                                                                     | —                                      |
+| `brazil_compliance_dfe/public/js/sales_invoice.js` | Botão da Sales Invoice que cria os rascunhos de NFS-e.                                                                                              | [Documento fiscal](fiscal-document.md) |
+| `brazil_compliance_dfe/dashboards.py`              | Mostra os documentos fiscais nas conexões da Sales Invoice.                                                                                         | [Documento fiscal](fiscal-document.md) |
 
 ## Princípios
 

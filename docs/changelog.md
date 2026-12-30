@@ -4,16 +4,17 @@ O que muda para quem usa o app em cada versão. O que está previsto fica no [ro
 
 ## 0.2.0 - em preparação
 
-O app muda de licença e passa a exigir o Brazil Compliance 0.16.
+O app muda de licença e passa a exigir o Brazil Compliance 0.17.
 
 ### ✨ Novidades
 
+- **Várias NFS-e por fatura:** **Criar > Rascunhos de NFS-e**, na fatura de venda, cria um documento para cada serviço, com os seus itens, valor e ISS. Nada é enviado. [Como criar](fiscal-document.md#criar-a-partir-da-fatura)
 - **Partes do documento em duas colunas:** os dados do parceiro ocupam a largura do formulário, sem espaço vazio. [Ver o documento](fiscal-document.md)
 - **Formulários sem comentários e barra lateral:** o documento fiscal e a configuração de emissão mostram só os seus dados. A situação, os eventos e os anexos ficam no próprio documento. [Ver os arquivos](issuing.md#xml-e-pdf)
 
 ### ⚠️ Ao atualizar
 
-- **Brazil Compliance 0.16:** atualize os dois apps juntos e rode o `bench migrate` uma vez, depois de trocar os dois. [Ver as versões](compatibility.md)
+- **Brazil Compliance 0.17:** atualize os dois apps juntos e rode o `bench migrate` uma vez, depois de trocar os dois. [Ver as versões](compatibility.md)
 - **Licença AGPL-3.0:** o app passa da Apache 2.0 para a AGPL-3.0. O uso não muda; quem distribui uma versão modificada, ou a oferece pela rede, precisa disponibilizar o código com a mesma licença. A versão 0.1.0 continua na Apache 2.0. [Ler a licença](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance-dfe/blob/main/LICENSE)
 
 ## 0.1.0 - 26/12/2026

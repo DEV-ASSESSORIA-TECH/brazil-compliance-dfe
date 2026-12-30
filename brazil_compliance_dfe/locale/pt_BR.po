@@ -118,11 +118,35 @@ msgstr "{0} deve estar enviada e não pode ser devolução nem fatura de abertur
 msgid "Invalid Sales Invoice"
 msgstr "Fatura de Venda Inválida"
 
-msgid "An NFS-e has exactly one national tax code, and {0} has {1}"
-msgstr "Uma NFS-e tem exatamente um código de tributação nacional, e {0} tem {1}"
+msgid "{0} has no item with a national tax code"
+msgstr "{0} não tem item com código de tributação nacional"
 
-msgid "{0} already has the document {1}"
-msgstr "{0} já tem o documento {1}"
+msgid "{0} has {1} national tax codes and was submitted before they were separated. Cancel and amend it."
+msgstr "{0} tem {1} códigos de tributação nacional e foi enviada antes de eles serem separados. Cancele e corrija a fatura."
+
+msgid "{0} does not have the service {1}"
+msgstr "{0} não tem o serviço {1}"
+
+msgid "Invalid Service"
+msgstr "Serviço inválido"
+
+msgid "The service {0} of {1} already has the document {2}"
+msgstr "O serviço {0} de {1} já tem o documento {2}"
+
+msgid "Service of the Invoice"
+msgstr "Serviço da Fatura"
+
+msgid "Row of the invoice in Services by NFS-e. If empty, the first one without a document."
+msgstr "Linha da fatura em Serviços por NFS-e. Se vazio, a primeira sem documento."
+
+msgid "NFS-e Drafts"
+msgstr "Rascunhos de NFS-e"
+
+msgid "{0} drafts created. Nothing was sent."
+msgstr "{0} rascunhos criados. Nada foi enviado."
+
+msgid "Every NFS-e of the invoice already has a document"
+msgstr "Todas as NFS-e da fatura já têm documento"
 
 msgid "Duplicate Fiscal Document"
 msgstr "Documento Fiscal Duplicado"
