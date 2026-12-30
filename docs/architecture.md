@@ -36,7 +36,7 @@ flowchart LR
 | `brazil_compliance_dfe/providers/`                 | Um adaptador por provedor, com a interface em `base.py`. O provedor simulado é o único.                                                             | [Emissão](issuing.md)                  |
 | `brazil_compliance_dfe/locale/pt_BR.po`            | Traduz os textos do app.                                                                                                                            | —                                      |
 | `brazil_compliance_dfe/patches.txt`                | Migrações de dados, rodadas no `bench migrate`.                                                                                                     | —                                      |
-| `brazil_compliance_dfe/public/js/sales_invoice.js` | Botão da Sales Invoice que cria os rascunhos de NFS-e.                                                                                              | [Documento fiscal](fiscal-document.md) |
+| `brazil_compliance_dfe/public/js/sales_invoice.js` | Botões da Sales Invoice que criam os rascunhos de NFS-e e abrem os documentos dela.                                                                 | [Documento fiscal](fiscal-document.md) |
 | `brazil_compliance_dfe/dashboards.py`              | Mostra os documentos fiscais nas conexões da Sales Invoice.                                                                                         | [Documento fiscal](fiscal-document.md) |
 
 ## Princípios

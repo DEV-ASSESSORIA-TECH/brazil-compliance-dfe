@@ -4,7 +4,7 @@ O que muda para quem usa o app em cada versão. O que está previsto fica no [ro
 
 ## 0.2.0 - em preparação
 
-O app muda de licença e passa a exigir o Brazil Compliance 0.17.
+Uma fatura com serviços diferentes passa a ter um documento fiscal para cada um. **Esta versão ainda não emite notas de verdade**: o único provedor é o simulado.
 
 ### ✨ Novidades
 
