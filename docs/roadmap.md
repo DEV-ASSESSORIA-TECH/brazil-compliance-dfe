@@ -11,15 +11,16 @@ Funcionalidades do app, o estado de cada uma, do que dependem e o critério de a
 
 A coluna Dependências cita outras funcionalidades deste roadmap ou de outro projeto. O aceite descreve o comportamento verificável que encerra a funcionalidade. O estado muda no mesmo commit que implementa ou altera a funcionalidade.
 
-## Próximas versões
+## Versões
 
 A ordem segue as dependências, sem datas. A primeira integração é a API nacional da NFS-e, só no ambiente de testes do governo até a [liberação para produção](#nfs-e).
 
 | Versão | Entrega                                                                                  |
 | ------ | ---------------------------------------------------------------------------------------- |
 | v0.1.0 | Base: documento fiscal, numeração, fila, reprocessamento, XML e PDF, e provedor simulado |
-| v0.2.0 | NFS-e pela API nacional, no ambiente de testes do governo                                |
-| v0.3.0 | NFS-e recebidas e conciliação com compras                                                |
+| v0.2.0 | Várias NFS-e por fatura: um rascunho para cada serviço, ainda com o provedor simulado    |
+| v0.3.0 | NFS-e pela API nacional, no ambiente de testes do governo                                |
+| v0.4.0 | NFS-e recebidas e conciliação com compras                                                |
 
 As NFS-e recebidas não dependem do IBS e da CBS: podem vir antes da emissão se o [Brazil Compliance](https://dev-assessoria-tech.github.io/brazil-compliance/roadmap/) ainda não os tiver.
 
