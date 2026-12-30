@@ -298,6 +298,8 @@ class BRFiscalDocument(Document):
 
 	def get_service(self, services: list):
 		"""The service of this document: the chosen one, or the first without a document."""
+		# The API can send it as text.
+		self.service_number = cint(self.service_number)
 		before = self.get_doc_before_save()
 		if before and before.sales_invoice != self.sales_invoice:
 			# The number belongs to the other invoice.

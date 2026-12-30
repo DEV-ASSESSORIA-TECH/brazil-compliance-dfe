@@ -181,6 +181,12 @@ class TestFiscalDocument(FiscalTestCase):
 		doc.save()
 		self.assertEqual((doc.service_number, doc.total), (1, 1000))
 
+	def test_number_of_the_service_as_text(self):
+		for number, expected in ((1, 1), ("1", 1), ("2", 2), (0, 1), ("0", 1), ("", 1)):
+			with self.subTest(number=number):
+				doc = self.new_document(self.new_divided_invoice(), service_number=number)
+				self.assertEqual(doc.service_number, expected)
+
 	def test_document_from_before_the_number_of_the_service(self):
 		invoice = self.new_invoice()
 		doc = self.new_document(invoice)
