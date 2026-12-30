@@ -9,6 +9,7 @@ O app muda de licença e passa a exigir o Brazil Compliance 0.17.
 ### ✨ Novidades
 
 - **Várias NFS-e por fatura:** **Criar > Rascunhos de NFS-e**, na fatura de venda, cria um documento para cada serviço, com os seus itens, valor e ISS. Nada é enviado. [Como criar](fiscal-document.md#criar-a-partir-da-fatura)
+- **Documentos a partir da fatura:** **Ver > Documentos Fiscais**, na fatura de venda, abre os documentos dela. [Onde ver](fiscal-document.md#criar-a-partir-da-fatura)
 - **Partes do documento em duas colunas:** os dados do parceiro ocupam a largura do formulário, sem espaço vazio. [Ver o documento](fiscal-document.md)
 - **Formulários sem comentários e barra lateral:** o documento fiscal e a configuração de emissão mostram só os seus dados. A situação, os eventos e os anexos ficam no próprio documento. [Ver os arquivos](issuing.md#xml-e-pdf)
 

@@ -1,5 +1,6 @@
 frappe.ui.form.on("Sales Invoice", {
 	refresh(frm) {
+		add_view_button(frm);
 		const { docstatus, is_return, is_opening, items } = frm.doc;
 		if (docstatus !== 1 || is_return || is_opening === "Yes") return;
 		if (!(items || []).some((row) => row.br_national_service)) return;
@@ -7,6 +8,20 @@ frappe.ui.form.on("Sales Invoice", {
 		frm.add_custom_button(__("NFS-e Drafts"), () => create_documents(frm), __("Create"));
 	},
 });
+
+async function add_view_button(frm) {
+	if (frm.is_new() || !frappe.model.can_read("BR Fiscal Document")) return;
+	const name = frm.doc.name;
+	const filters = { sales_invoice: name };
+	const count = await frappe.db.count("BR Fiscal Document", { filters });
+	// The user can have opened another invoice meanwhile.
+	if (!count || frm.doc.name !== name) return;
+	frm.add_custom_button(
+		__("Fiscal Documents"),
+		() => frappe.set_route("List", "BR Fiscal Document", filters),
+		__("View")
+	);
+}
 
 async function create_documents(frm) {
 	const { message: names } = await frappe.call({
